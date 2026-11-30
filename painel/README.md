@@ -6,7 +6,8 @@ Painel gerencial que lê todas as planilhas de embarque de uma pasta do SharePoi
 
 | Caminho | O que é |
 |---|---|
-| `Painel_Qualidade_Embarques.xlsx` | Pasta de trabalho pronta, sem macros: importe `vba/importar/modPainel.bas`, cole os dois .txt (EstaPastaDeTrabalho e planilha Painel) e salve como `.xlsm` (passo 1 da aba Instruções). Abas: Painel, Estatísticas, Log, Instruções e Config; ocultas: Dados, DadosEmb, Calc, M (código das consultas, instalado pela macro) e Carga (área de carga do Power Query). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
+| `Painel_Qualidade_Embarques.xlsm` | Pasta de trabalho pronta, com macros. Abas: Painel, Gestão (por produto e por cliente), Estatísticas, Log, Instruções e Config; ocultas: Dados, DadosEmb, Calc, M (código das consultas, instalado pela macro) e Carga (leitura única dos arquivos). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
+| `Painel_Qualidade_Embarques.xlsx` | Mesma pasta sem macros (reserva): importe `vba/importar/modPainel.bas`, cole os dois .txt (EstaPastaDeTrabalho e planilha Painel) e salve como `.xlsm` (passo 1 da aba Instruções). |
 | `m/*.m` | Consultas do Power Query, uma por arquivo. A extração de uma planilha fica em `fxExtrairEmbarque.m`. |
 | `vba/` | Fontes `modPainel.bas` e `ThisWorkbook.cls`; `vba/importar/` tem as versões prontas para importar/colar no Editor do VBA (ANSI). |
 | `docs/Codigo_M_e_VBA.txt` | Todo o código M e VBA em um único arquivo texto. |
@@ -15,9 +16,14 @@ Painel gerencial que lê todas as planilhas de embarque de uma pasta do SharePoi
 | `testes/gerar_pasta_teste.py` e `testes/pasta_teste/` | Planilhas fictícias nos dois modelos (antigo e novo), com os casos de borda. |
 | `build/` | Scripts que geram o `.xlsm` (`construir.py`), a referência independente (`referencia.py`) e o gerador do projeto VBA (`vba_bin.py`). |
 
+## Indicadores gerenciais
+
+- Painel: 8 cartões (avaliados, conformidade por embarque e por massa, massa embarcada, não conformes, resultados fora, meta e linha de base), resumo de 10 linhas, Pareto, evolução mensal, conformidade por produto e por cliente, resultados por embarque, distribuição e não conformes recentes. Filtros: período, produto, cliente, navios e parâmetro.
+- Gestão: desempenho por produto e por cliente, matriz produto × parâmetro (% fora) e maiores afastamentos relativos ao limite.
+
 ## Estrutura lida de cada planilha de embarque
 
-- **Aba NAVIO:** navio (`NAVIO :`), cliente (`CLIENTE :`), produto (`PRODUTO:`) e data de início (`INÍCIO:`), localizados pelo rótulo.
+- **Aba NAVIO:** navio (`NAVIO :`), cliente (`CLIENTE :`), produto (`PRODUTO:`) e data de início (`INÍCIO:`), localizados pelo rótulo. Na falta do produto, ele é buscado na aba Farol e depois no nome do arquivo; na falta da data de início, usa-se a data de fim (`FIM:`/`FINAL:`) e depois a data do nome do arquivo. Cada busca de reserva aparece como aviso no Log.
 - **Aba que começa com "Farol automático":** modelo antigo (linhas 8 a 16) ou novo (linhas 11 a 21). Colunas parâmetro, Lim. Inf., Lim. Sup. e Valor. A massa é a célula abaixo de "Carga TMN" ou "CARGA (TMN)".
 
 ## Como gerar o arquivo de novo

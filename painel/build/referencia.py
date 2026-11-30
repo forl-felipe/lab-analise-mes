@@ -9,6 +9,7 @@ indicadores do painel. Serve para:
 """
 import datetime as dt
 import os
+import re
 import statistics
 import unicodedata
 from decimal import Decimal, ROUND_HALF_UP
@@ -58,20 +59,66 @@ def num(v):
         return None
 
 
-def data(v):
+def data(v, hoje=None):
+    """Data plausível (01/01/2015 a hoje + 90 dias) a partir de data, número de série ou texto."""
+    hoje = hoje or dt.date.today()
+    d = None
     if v is None:
         return None
     if isinstance(v, dt.datetime):
-        return v.date()
-    if isinstance(v, dt.date):
-        return v
-    if isinstance(v, (int, float)):
-        return (dt.datetime(1899, 12, 30) + dt.timedelta(days=v)).date()
-    t = str(v).strip()
-    try:
-        return dt.datetime.strptime(t[:10], "%d/%m/%Y").date()
-    except ValueError:
+        d = v.date()
+    elif isinstance(v, dt.date):
+        d = v
+    elif isinstance(v, (int, float)):
+        try:
+            d = (dt.datetime(1899, 12, 30) + dt.timedelta(days=v)).date()
+        except OverflowError:
+            d = None
+    else:
+        t = str(v).strip()
+        primeiro = t.split(" ")[0] if t else ""
+        partes = [x for x in re.split(r"[/.\-]", primeiro) if x != ""]
+        try:
+            n = [int(x) for x in partes]
+            if len(n) == 3:
+                ano = n[2] + 2000 if n[2] < 100 else n[2]
+                d = dt.date(ano, n[1], n[0])
+        except ValueError:
+            d = None
+    if d is not None and dt.date(2015, 1, 1) <= d <= hoje + dt.timedelta(days=90):
+        return d
+    return None
+
+
+def data_nome(nome):
+    sem_ext = nome.rsplit(".", 1)[0]
+    achadas = [data(p) for p in re.split(r"[ _]", sem_ext) if p and len(re.split(r"[/.\-]", p)) == 3]
+    achadas = [d for d in achadas if d]
+    return achadas[-1] if achadas else None
+
+
+def produto(v):
+    t = "" if v is None else str(v).strip().upper()
+    partes = [x for x in re.split(r"[ /\-_]", t) if x]
+    if len(partes) == 1 and len(partes[0]) > 3 and partes[0][:3] in ("PBF", "PDR"):
+        partes = [partes[0][:3], partes[0][3:]]
+    if not t or t.endswith(":") or not partes:
         return None
+    if len(partes) == 1:
+        return partes[0]
+    return partes[0] + "/" + partes[1] + ((" " + " ".join(partes[2:])) if len(partes) > 2 else "")
+
+
+def produto_nome(nome):
+    partes = [x for x in re.split(r"[ \-_/]", nome.upper()) if x]
+    for i, x in enumerate(partes):
+        if x.startswith("PBF") or x.startswith("PDR"):
+            if len(x) > 3:
+                return produto(x)
+            if i + 1 < len(partes):
+                return produto(x + "/" + partes[i + 1])
+            return None
+    return None
 
 
 def arred(v, casas):
@@ -82,19 +129,34 @@ def arred(v, casas):
     return float(d.quantize(Decimal(1).scaleb(-int(casas)), rounding=ROUND_HALF_UP))
 
 
-def valor_apos(linhas, rotulo):
+def vazio(v):
+    return v is None or str(v).strip() == ""
+
+
+def eh_rotulo(v):
+    return isinstance(v, str) and v.strip().endswith(":")
+
+
+def valor_apos(linhas, rotulos):
+    """Primeiro valor não vazio à direita do rótulo, parando no próximo rótulo (texto terminado em ':')."""
+    if isinstance(rotulos, str):
+        rotulos = [rotulos]
     for r in linhas:
         ns = [norm(c) for c in r]
-        if rotulo in ns:
-            p = ns.index(rotulo)
-            for c in r[p + 1:]:
-                if c is not None and str(c).strip() != "":
-                    return c
+        pos = next((i for i, c in enumerate(ns) if c in rotulos), None)
+        if pos is None:
+            continue
+        for c in r[pos + 1:]:
+            if eh_rotulo(c):
+                break
+            if not vazio(c):
+                return c
     return None
 
 
 def extrair(caminho):
-    """Devolve (cabecalho, linhas, avisos) ou levanta ValueError com o motivo."""
+    """Devolve (cabecalho, linhas, avisos_rotulo) ou levanta ValueError com o motivo."""
+    nome = os.path.basename(caminho)
     wb = openpyxl.load_workbook(caminho, data_only=True, read_only=True)
     abas = {norm(n): n for n in wb.sheetnames}
     if "NAVIO" not in abas:
@@ -105,46 +167,64 @@ def extrair(caminho):
     if len(farois) > 1:
         raise ValueError("Mais de uma aba 'Farol automático'")
     nav = [list(r) for r in wb[abas["NAVIO"]].iter_rows(max_row=15, max_col=60, values_only=True)]
-    cab = {"Navio": valor_apos(nav, "NAVIO"), "Cliente": valor_apos(nav, "CLIENTE"),
-           "Produto": valor_apos(nav, "PRODUTO"), "Data": data(valor_apos(nav, "INÍCIO"))}
-    if cab["Navio"] is None:
-        raise ValueError("Nome do navio não encontrado na aba NAVIO (rótulo 'NAVIO :')")
-    if cab["Produto"] is None:
-        raise ValueError("Produto não encontrado na aba NAVIO (rótulo 'PRODUTO:')")
-    if cab["Data"] is None:
-        raise ValueError("Data de início ausente ou inválida na aba NAVIO (rótulo 'INÍCIO:')")
-    cab["Navio"] = str(cab["Navio"]).strip()
-    cab["Produto"] = str(cab["Produto"]).strip()
-    cab["Cliente"] = None if cab["Cliente"] is None else str(cab["Cliente"]).strip()
     far = [list(r) for r in wb[farois[0]].iter_rows(max_row=60, max_col=30, values_only=True)]
+
+    def abaixo(contem, exato):
+        for i in range(len(far) - 1):
+            for j, c in enumerate(far[i]):
+                if (norm(c) == contem) if exato else (contem in norm(c)):
+                    return far[i + 1][j] if j < len(far[i + 1]) else None
+        return None
+
+    navio = valor_apos(nav, "NAVIO")
+    cliente = valor_apos(nav, "CLIENTE")
+    p_nav = produto(valor_apos(nav, "PRODUTO"))
+    antigo = next((c for r in far for c in r if isinstance(c, str) and norm(c).startswith("PRODUTO")
+                   and "INDICADORES" in c.upper()), None)
+    p_far = produto(abaixo("PRODUTO", True))
+    if p_far is None and antigo:
+        u = antigo.upper()
+        p_far = produto(u.split("PRODUTO:", 1)[1].split("INDICADORES", 1)[0]) if "PRODUTO:" in u else None
+    p_nome = produto_nome(nome)
+    prod = p_nav or p_far or p_nome
+    av_prod = (None if p_nav else "produto lido da aba Farol" if p_far
+               else "produto lido do nome do arquivo" if p_nome else None)
+    d_ini = data(valor_apos(nav, ["INÍCIO", "INICIO"]))
+    d_fim = data(valor_apos(nav, ["FIM", "FINAL"]))
+    d_nome = data_nome(nome)
+    dataemb = d_ini or d_fim or d_nome
+    av_data = (None if d_ini else "data de início ausente: usada a data de fim" if d_fim
+               else "data de início ausente: usada a data do nome do arquivo" if d_nome else None)
+    if navio is None:
+        raise ValueError("Nome do navio não encontrado na aba NAVIO (rótulo 'NAVIO :')")
+    if prod is None:
+        raise ValueError("Produto não encontrado (aba NAVIO, aba Farol e nome do arquivo)")
+    if dataemb is None:
+        raise ValueError("Data não encontrada (INÍCIO, FIM/FINAL e nome do arquivo)")
+    cab = {"Navio": str(navio).strip(),
+           "Cliente": "NÃO INFORMADO" if vazio(cliente) else str(cliente).strip().upper(),
+           "Produto": prod, "Data": dataemb,
+           "Aviso": "; ".join(x for x in (av_prod, av_data) if x) or None}
     pos = next((i for i, r in enumerate(far) if {"INF", "LIM.INF."} & {norm(c) for c in r}), None)
     if pos is None:
         raise ValueError("Cabeçalho de limites ('Inf' ou 'Lim. Inf.') não encontrado na aba Farol")
     ns = [norm(c) for c in far[pos]]
     col_lie = next(i for i, c in enumerate(ns) if c in ("INF", "LIM.INF."))
-    massa = 0.0
-    for i, r in enumerate(far):
-        for j, c in enumerate(r):
-            if "CARGA" in norm(c) and i + 1 < len(far):
-                m = num(far[i + 1][j])
-                massa = m if m is not None else 0.0
-                break
-        else:
-            continue
-        break
-    cab["Massa"] = massa
+    m = num(abaixo("CARGA", False))
+    cab["Massa"] = m if m is not None else 0.0
     linhas, avisos = [], []
     for r in far[pos + 1:]:
         rot = r[col_lie - 1] if col_lie >= 1 else None
-        if rot is None or str(rot).strip() == "":
+        if vazio(rot):
             continue
-        lie, lse, val = num(r[col_lie]), num(r[col_lie + 1]), num(r[col_lie + 2])
-        m = MAPA.get(norm(rot))
-        if m is None:
+        g = lambda k: r[k] if k < len(r) else None
+        lie, lse, val = num(g(col_lie)), num(g(col_lie + 1)), num(g(col_lie + 2))
+        mp = MAPA.get(norm(rot))
+        if mp is None:
             if any(x is not None for x in (lie, lse, val)):
                 avisos.append(str(rot).strip())
             continue
-        p, u, c, o = m
+        p, u, c, o = mp
         linhas.append({"Parametro": p, "Unidade": u, "Casas": c, "Ordem": o,
                        "Valor": val, "LIE": lie, "LSE": lse})
     if not linhas:
@@ -189,7 +269,7 @@ def consolidar(pasta):
             continue
         mod = dt.datetime.fromtimestamp(os.path.getmtime(cam)).replace(microsecond=0)
         reg = {"Arquivo": nome, "Modificado": mod, "Status": None, "Motivo": None,
-               "Navio": None, "Produto": None, "Data": None, "Parametros": None}
+               "Navio": None, "Cliente": None, "Produto": None, "Data": None, "Parametros": None, "Pasta": ""}
         if nome.startswith("~$"):
             reg.update(Status="Ignorado", Motivo="Arquivo temporário do Excel (~$)")
         elif not nome.lower().endswith(".xlsx"):
@@ -197,8 +277,9 @@ def consolidar(pasta):
         else:
             try:
                 cab, linhas, avisos = extrair(cam)
-                reg.update(Status="OK com aviso" if avisos else "OK",
-                           Motivo=("Rótulo não mapeado em tbParametros: " + "; ".join(avisos)) if avisos else None,
+                motivo = "; ".join(x for x in (cab["Aviso"], ("rótulo não mapeado em tbParametros: " + ", ".join(avisos))
+                                                  if avisos else None) if x) or None
+                reg.update(Status="OK com aviso" if motivo else "OK", Motivo=motivo, Cliente=cab["Cliente"],
                            Navio=cab["Navio"], Produto=cab["Produto"], Data=cab["Data"], Parametros=len(linhas))
                 lidos.append((reg, cab, linhas))
             except Exception as e:  # noqa: BLE001 - qualquer falha vira registro no Log
@@ -239,11 +320,35 @@ def consolidar(pasta):
     return log, dEmb, fEmb
 
 
-def indicadores(dEmb, fEmb, ini=None, fim=None, produto="Todos", navios=None, parametro=PARAM_UMIDADE):
+def agregado(grupo_emb, grupo_fato):
+    """Indicadores de um grupo de embarques (por produto ou por cliente)."""
+    aval = [d for d in grupo_emb if d["StatusEmbarque"] in ("Conforme", "Não conforme")]
+    conf = [d for d in aval if d["StatusEmbarque"] == "Conforme"]
+    m_aval = sum(d["Massa"] for d in aval)
+    m_conf = sum(d["Massa"] for d in conf)
+    fora = [f for f in grupo_fato if f["Status"] == "Fora"]
+    cont = {}
+    for f in fora:
+        cont[f["Parametro"]] = cont.get(f["Parametro"], 0) + 1
+    ordem = {p[0]: p[4] for p in PARAMETROS}
+    critico = sorted(cont.items(), key=lambda kv: (-kv[1], ordem[kv[0]]))[0] if cont else None
+    um = [f for f in grupo_fato if f["Parametro"] == PARAM_UMIDADE and f["Valor"] is not None and f["Massa"] > 0]
+    sm = sum(f["Massa"] for f in um)
+    return {"n": len(grupo_emb), "aval": len(aval), "conf": len(conf),
+            "pct": len(conf) / len(aval) if aval else None,
+            "massa": sum(d["Massa"] for d in grupo_emb), "massa_aval": m_aval, "massa_conf": m_conf,
+            "pct_massa": m_conf / m_aval if m_aval else None, "fora": len(fora),
+            "pend": sum(d["StatusEmbarque"] in ("Pendente", "Em andamento") for d in grupo_emb),
+            "critico": critico, "umid": sum(f["Massa"] * f["Valor"] for f in um) / sm if sm else None}
+
+
+def indicadores(dEmb, fEmb, ini=None, fim=None, produto="Todos", navios=None, parametro=PARAM_UMIDADE,
+                cliente="Todos"):
     """Indicadores do painel para os filtros dados (caminho independente)."""
     sel = [d for d in dEmb
            if (ini is None or d["Data"] >= ini) and (fim is None or d["Data"] <= fim)
            and (produto == "Todos" or d["Produto"] == produto)
+           and (cliente == "Todos" or d["Cliente"] == cliente)
            and (navios is None or d["Navio"] in navios)]
     ids = {d["IdEmbarque"] for d in sel}
     fsel = [f for f in fEmb if f["IdEmbarque"] in ids]
@@ -286,6 +391,27 @@ def indicadores(dEmb, fEmb, ini=None, fim=None, produto="Todos", navios=None, pa
                                       key=lambda f: (f["Data"], f["Navio"]), reverse=True)
     r["serie"] = [f for f in fsel if f["Parametro"] == parametro]
     r["sel"] = sel
+    # Gestão: massa, por produto, por cliente, matriz e maiores afastamentos
+    g = agregado(sel, fsel)
+    r.update(massa_total=g["massa"], massa_aval=g["massa_aval"], massa_conf=g["massa_conf"], pct_massa=g["pct_massa"])
+    for chave, campo in (("por_produto", "Produto"), ("por_cliente", "Cliente")):
+        nomes = {d[campo] for d in sel}
+        lista = []
+        for nm in nomes:
+            ge = [d for d in sel if d[campo] == nm]
+            ids_g = {d["IdEmbarque"] for d in ge}
+            lista.append((nm, agregado(ge, [f for f in fsel if f["IdEmbarque"] in ids_g])))
+        r[chave] = sorted(lista, key=lambda kv: (-kv[1]["n"], kv[0]))
+    r["matriz"] = {}
+    for nm, _ in r["por_produto"]:
+        for p in PARAMETROS:
+            av = [f for f in fsel if f["Produto"] == nm and f["Parametro"] == p[0] and f["Status"] in ("Dentro", "Fora")]
+            r["matriz"][(nm, p[0])] = (sum(f["Status"] == "Fora" for f in av) / len(av)) if av else None
+    fora = [f for f in fsel if f["Status"] == "Fora"]
+    for f in fora:
+        lim = f["LIE"] if f["LimiteViolado"] == "LIE" else f["LSE"]
+        f["AfastRel"] = f["Afastamento"] / abs(lim) if lim else None
+    r["top_afast"] = sorted(fora, key=lambda f: -abs(f["AfastRel"] or 0))[:10]
     return r
 
 

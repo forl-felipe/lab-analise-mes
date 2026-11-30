@@ -36,14 +36,18 @@ Public Sub AtualizarDados()
     etapa = "criar as consultas do Power Query"
     GarantirConsultas
 
-    ' Cada consulta é carregada numa tabela auxiliar (aba Carga, oculta) e
-    ' copiada para a tabela fixa. Assim as fórmulas nunca perdem a referência.
+    ' 1) Carga: lê os arquivos da pasta UMA ÚNICA VEZ (tabela stg_Carga, aba Carga, oculta).
+    ' 2) Log, fEmbarque e dEmbarque partem de stg_Carga (sem acessar o SharePoint de novo);
+    '    cada uma é carregada numa tabela auxiliar e copiada para a tabela fixa do painel,
+    '    para que as fórmulas nunca percam a referência.
+    etapa = "leitura dos arquivos (consulta Carga)"
+    CarregarConsulta "Carga", 1, Nothing
     etapa = "consulta Log"
-    CarregarConsulta "Log", 1, ThisWorkbook.Worksheets(ABA_LOG).ListObjects(TAB_LOG)
+    CarregarConsulta "Log", 22, ThisWorkbook.Worksheets(ABA_LOG).ListObjects(TAB_LOG)
     etapa = "consulta fEmbarque"
-    CarregarConsulta "fEmbarque", 12, ThisWorkbook.Worksheets("Dados").ListObjects("fEmbarque")
+    CarregarConsulta "fEmbarque", 34, ThisWorkbook.Worksheets("Dados").ListObjects("fEmbarque")
     etapa = "consulta dEmbarque"
-    CarregarConsulta "dEmbarque", 33, ThisWorkbook.Worksheets("DadosEmb").ListObjects(TAB_EMBARQUES)
+    CarregarConsulta "dEmbarque", 54, ThisWorkbook.Worksheets("DadosEmb").ListObjects(TAB_EMBARQUES)
 
     etapa = "recalcular"
     Application.CalculateFull
@@ -101,8 +105,8 @@ Private Function ConsultaExiste(ByVal nome As String) As Boolean
     Next q
 End Function
 
-' Atualiza a tabela auxiliar da consulta (criando-a na primeira vez) e copia
-' os valores para a tabela de destino, coluna a coluna pelo nome do cabeçalho.
+' Atualiza a tabela auxiliar da consulta (criando-a na primeira vez) e, se houver
+' destino, copia os valores para a tabela fixa, coluna a coluna pelo nome do cabeçalho.
 Private Sub CarregarConsulta(ByVal nome As String, ByVal coluna As Long, ByVal destino As ListObject)
     Dim ws As Worksheet
     Dim aux As ListObject
@@ -140,7 +144,7 @@ Private Sub CarregarConsulta(ByVal nome As String, ByVal coluna As Long, ByVal d
         aux.QueryTable.Refresh BackgroundQuery:=False
     End If
 
-    CopiarTabela aux, destino
+    If Not destino Is Nothing Then CopiarTabela aux, destino
 End Sub
 
 ' Copia os dados da tabela auxiliar para a tabela de destino, ajustando o
@@ -164,6 +168,18 @@ Private Sub CopiarTabela(ByVal origem As ListObject, ByVal destino As ListObject
                  ws.Cells(ultimaAntiga, destino.Range.Column + destino.Range.Columns.Count - 1)).Clear
     End If
     If n = 0 Then Exit Sub
+
+    ' Mesmas colunas na mesma ordem: copia o bloco inteiro de uma vez
+    If destino.ListColumns.Count = origem.ListColumns.Count Then
+        k = 1
+        For j = 1 To destino.ListColumns.Count
+            If destino.ListColumns(j).Name <> origem.ListColumns(j).Name Then k = 0
+        Next j
+        If k = 1 Then
+            destino.DataBodyRange.Value = origem.DataBodyRange.Value
+            Exit Sub
+        End If
+    End If
 
     For j = 1 To destino.ListColumns.Count
         k = 0
@@ -274,6 +290,7 @@ Public Sub LimparFiltros()
     ThisWorkbook.Names("fDataIniEntrada").RefersToRange.MergeArea.ClearContents
     ThisWorkbook.Names("fDataFimEntrada").RefersToRange.MergeArea.ClearContents
     ThisWorkbook.Names("fProduto").RefersToRange.Value = "Todos"
+    ThisWorkbook.Names("fCliente").RefersToRange.Value = "Todos"
     On Error Resume Next
     Set sc = ThisWorkbook.SlicerCaches(CACHE_NAVIO)
     On Error GoTo Falha
@@ -296,7 +313,7 @@ End Sub
 Public Sub AjustarGraficos()
     Static ocupado As Boolean
     Dim wsP As Worksheet, wsC As Worksheet
-    Dim nM As Long, nS As Long, i As Long
+    Dim nM As Long, nS As Long, nP As Long, nC As Long, i As Long
 
     If ocupado Then Exit Sub
     ocupado = True
@@ -305,12 +322,17 @@ Public Sub AjustarGraficos()
     Set wsC = ThisWorkbook.Worksheets(ABA_CALC)
     nM = Contagem(wsC.Range("O2"))
     nS = Contagem(wsC.Range("V2"))
+    nP = Contagem(wsC.Range("AV2"))
+    nC = Contagem(wsC.Range("BM2"))
+    If nC > 8 Then nC = 8
 
     DefinirSerie wsP, "grfMensal", 1, wsC.Range("K2").Resize(nM), wsC.Range("M2").Resize(nM)
     DefinirSerie wsP, "grfMensal", 2, wsC.Range("K2").Resize(nM), wsC.Range("N2").Resize(nM)
     For i = 1 To 4
         DefinirSerie wsP, "grfSerie", i, wsC.Range("Q2").Resize(nS), wsC.Range("R2").Offset(0, i - 1).Resize(nS)
     Next i
+    DefinirSerie wsP, "grfProduto", 1, wsC.Range("BJ2").Resize(nP), wsC.Range("BK2").Resize(nP)
+    DefinirSerie wsP, "grfCliente", 1, wsC.Range("CA2").Resize(nC), wsC.Range("CB2").Resize(nC)
 
 Sair:
     ocupado = False

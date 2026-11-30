@@ -7,11 +7,14 @@
 //       "Fora" (abaixo do LIE ou acima do LSE) | "Dentro" (LIE <= valor <= LSE; igual ao limite é Dentro).
 //   R5  Afastamento = ValorComparado - limite violado (negativo abaixo do LIE, positivo acima do LSE).
 let
-    Fonte = Table.SelectRows(Leitura, each [SituaçãoFinal] = "OK" or [SituaçãoFinal] = "OK com aviso"),
-    Base = Table.SelectColumns(Fonte, {"Arquivo", "IdEmbarque", "Dados"}),
-    Expande = Table.ExpandTableColumn(Base, "Dados",
-        {"Navio", "Cliente", "Produto", "Data", "Massa", "Parâmetro", "Unidade", "Casas decimais", "Ordem", "Valor", "LIE", "LSE"}),
-    Reconhecidos = Table.SelectRows(Expande, each [Parâmetro] <> null),
+    // Parte da tabela stg_Carga (carregada pela consulta Carga), sem acessar o SharePoint
+    Fonte = Excel.CurrentWorkbook(){[Name = "stg_Carga"]}[Content],
+    Tipos0 = Table.TransformColumnTypes(Fonte, {{"Arquivo", type text}, {"Situação", type text},
+        {"IdEmbarque", type text}, {"Navio", type text}, {"Cliente", type text}, {"Produto", type text},
+        {"Data", type date}, {"Massa", type number}, {"Parâmetro", type text}, {"Unidade", type text},
+        {"Casas decimais", Int64.Type}, {"Ordem", Int64.Type}, {"Valor", type number}, {"LIE", type number},
+        {"LSE", type number}}),
+    Reconhecidos = Table.SelectRows(Tipos0, each ([Situação] = "OK" or [Situação] = "OK com aviso") and [Parâmetro] <> null),
     Arred = Table.AddColumn(Reconhecidos, "ValorComparado", each
         if [Valor] = null then null
         else if [Casas decimais] = null then [Valor]

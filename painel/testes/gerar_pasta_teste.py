@@ -26,6 +26,10 @@ LIMITES = {
                 "CaO": (0.75, None), "B2": (None, None),
                 "Compressão -12,5+10 (kgf)": (245, None), "Compressão -16,0+12,5 (kgf)": (275, None),
                 "Tamboramento (%)": (93.2, None), "Finos (%)": (None, 2.2), "Umidade (%)": (None, 2.8)},
+    "PBF/HB": {"Fe (%)": (65.4, None), "SiO2 (%)": (None, 2.8), "P (%)": (None, 0.07),
+               "CaO": (None, None), "B2": (0.95, None),
+               "Compressão -12,5+10 (kgf)": (240, None), "Compressão -16,0+12,5 (kgf)": (260, None),
+               "Tamboramento (%)": (93.1, None), "Finos (%)": (None, 2.5), "Umidade (%)": (None, 2.8)},
     "PBF/STD": {"Fe (%)": (65.4, None), "SiO2 (%)": (None, 3.0), "P (%)": (None, 0.072),
                 "CaO": (None, None), "B2": (0.75, None),
                 "Compressão -12,5+10 (kgf)": (240, None), "Compressão -16,0+12,5 (kgf)": (260, None),
@@ -45,6 +49,9 @@ BASE = {
     "PDR/STD": {"Fe (%)": 67.18, "SiO2 (%)": 1.98, "P (%)": 0.055, "CaO": 0.96, "B2": 0.47,
                 "Compressão -12,5+10 (kgf)": 262.0, "Compressão -16,0+12,5 (kgf)": 296.5,
                 "Tamboramento (%)": 93.78, "Finos (%)": 1.78, "Umidade (%)": 2.36},
+    "PBF/HB": {"Fe (%)": 65.92, "SiO2 (%)": 2.51, "P (%)": 0.061, "CaO": 2.71, "B2": 1.02,
+               "Compressão -12,5+10 (kgf)": 251.0, "Compressão -16,0+12,5 (kgf)": 271.4,
+               "Tamboramento (%)": 93.51, "Finos (%)": 1.74, "Umidade (%)": 2.47},
     "PBF/STD": {"Fe (%)": 65.77, "SiO2 (%)": 2.69, "P (%)": 0.066, "CaO": 2.13, "B2": 0.79,
                 "Compressão -12,5+10 (kgf)": 245.2, "Compressão -16,0+12,5 (kgf)": 266.8,
                 "Tamboramento (%)": 93.33, "Finos (%)": 1.68, "Umidade (%)": 2.52},
@@ -83,23 +90,38 @@ EMBARQUES = [
      {"SiO2 (%)": 3.04}, {}),                                      # 3,04 -> 3,04 > 3,0 Fora (2 casas)
     (117, "NAVIO TESTE 17", "CLIENTE D", "PBF/MB45", dt.datetime(2026, 11, 29), None, "novo",
      "EM_ANDAMENTO", {}),                                          # sem nenhum resultado
+    (120, "NAVIO TESTE 20", "CLIENTE E", "PBF/HB", dt.datetime(2026, 9, 14), 152400, "novo", {},
+     {"produto_so_no_farol": True, "sem_inicio": True, "final": 152400}),  # produto na aba Farol; FINAL: = número
+    (121, "NAVIO TESTE 21", "CLIENTE E", "PBF/HB", dt.datetime(2026, 10, 22), 149800, "novo",
+     {"Umidade (%)": 2.98}, {"produto_so_no_nome": True, "sem_inicio": True,
+                             "final": "23/10/2026 - 04:10"}),      # produto só no nome; data do FIM
+    (122, "NAVIO TESTE 22", "CLIENTE C", "PDR/STD", dt.datetime(2026, 11, 2), 63900, "novo", {},
+     {"sem_inicio": True, "nome_sem_data": True}),                 # nenhuma data -> Erro
 ]
 
 
-def nome_arquivo(n, navio, produto, data):
+def nome_arquivo(n, navio, produto, data, extras=None):
+    extras = extras or {}
     d = data if isinstance(data, str) else data.strftime("%d-%m-%Y")
     d = d[:10].replace("/", "-")
+    if extras.get("nome_sem_data"):
+        return f"{n:03d} - {produto.replace('/', '-')} - {navio}.xlsx"
+    if extras.get("produto_so_no_nome"):
+        return f"{n:03d} - CX 9 - {produto.replace('/', ' ')} - {navio}.xlsx"   # sem data no nome
     return f"{n:03d} - {produto.replace('/', '-')} - {navio} - {d}.xlsx"
 
 
-def aba_navio(wb, navio, cliente, produto, data, massa):
+def aba_navio(wb, navio, cliente, produto, data, massa, extras=None):
+    extras = extras or {}
     ws = wb.create_sheet("NAVIO")
     ws["A1"] = "LABORATÓRIO DE CONTROLE DE EMBARQUE (DADOS FICTÍCIOS)"
     ws["A5"], ws["C5"] = "NAVIO :", navio
     ws["N5"], ws["R5"] = "TMN:", massa
-    ws["AB5"], ws["AD5"] = "INÍCIO:", data
+    ws["AB5"], ws["AD5"] = "INÍCIO:", (None if extras.get("sem_inicio") else data)
     ws["A6"], ws["C6"] = "CLIENTE :", cliente
-    ws["U6"], ws["Y6"] = "PRODUTO:", produto
+    ws["U6"], ws["Y6"] = "PRODUTO:", (None if extras.get("produto_so_no_farol") or extras.get("produto_so_no_nome")
+                                     else produto)
+    ws["AB6"], ws["AD6"] = "FINAL:", extras.get("final")      # rótulo logo depois do produto vazio
     ws["A8"] = "MÉDIAS"
 
 
@@ -137,7 +159,7 @@ def farol_novo(wb, navio, cliente, produto, massa, vals, extras, nome_aba="Farol
     ws["B2"] = cliente
     ws["B3"] = "CONFORMIDADE DE EMBARQUE — ATENDIMENTO AOS LIMITES DE PRODUTO"
     ws["B5"], ws["D5"], ws["F5"] = "NAVIO", "PRODUTO", "CARGA (TMN)"
-    ws["B6"], ws["D6"] = navio, produto
+    ws["B6"], ws["D6"] = navio, (None if extras.get("produto_so_no_nome") else produto)
     ws["F6"] = massa if massa is not None else ""      # fórmula do modelo devolve "" quando vazio
     ws["B8"] = "FAROL DE CONFORMIDADE"
     ws["B9"], ws["C9"], ws["D9"], ws["E9"], ws["F9"] = "Indicador", "Lim. Inf.", "Lim. Sup.", "Valor", "Status"
@@ -173,7 +195,7 @@ def gerar(destino):
     for n, navio, cliente, produto, data, massa, modelo, ajustes, extras in EMBARQUES:
         wb = openpyxl.Workbook()
         wb.remove(wb.active)
-        aba_navio(wb, navio, cliente, produto, data, massa)
+        aba_navio(wb, navio, cliente, produto, data, massa, extras)
         wb.create_sheet("Repasse")
         vals = valores(produto, ajustes)
         if modelo == "antigo":
@@ -182,7 +204,7 @@ def gerar(destino):
             nome = "Farol automático " if n == 106 else "Farol automático (3)"   # espaço no fim, como no 078
             farol_novo(wb, navio, cliente, produto, massa, vals, extras, nome)
         wb.create_sheet("limites")
-        caminho = os.path.join(destino, nome_arquivo(n, navio, produto, data))
+        caminho = os.path.join(destino, nome_arquivo(n, navio, produto, data, extras))
         wb.save(caminho)
         criados.append(caminho)
 
@@ -194,6 +216,9 @@ def gerar(destino):
     wb.active.title = "NAVIO"
     wb.active["A1"] = "Planilha que não segue o modelo"
     wb.save(os.path.join(destino, "118 - FORA DO MODELO.xlsx"))
+    # Subpasta (só é lida com cfgSubpastas = Sim)
+    os.makedirs(os.path.join(destino, "Arquivo morto"))
+    shutil.copy(criados[0], os.path.join(destino, "Arquivo morto", "001 - copia antiga.xlsx"))
     # Arquivo corrompido
     with open(os.path.join(destino, "119 - CORROMPIDO.xlsx"), "wb") as f:
         f.write(b"isto nao e um arquivo xlsx valido" * 10)

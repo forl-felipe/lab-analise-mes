@@ -25,17 +25,17 @@ import referencia as ref
 from vba_bin import build_vba_project
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-ABAS = {"Painel": "shPainel", "Estatísticas": "shEstatisticas", "Log": "shLog", "Instruções": "shInstrucoes",
+ABAS = {"Painel": "shPainel", "Gestão": "shGestao", "Estatísticas": "shEstatisticas", "Log": "shLog", "Instruções": "shInstrucoes",
         "Config": "shConfig", "Dados": "shDados", "DadosEmb": "shDadosEmb", "Calc": "shCalc", "M": "shM",
         "Carga": "shCarga"}
 # Módulo de aba sem código: o VBA não carrega módulos de documento só com atributos quando o
 # arquivo não traz o cache compilado ("Ocorreu um erro ao carregar ..."). Por isso todos têm Option Explicit.
 CODIGO_ABA = "Option Explicit\n"
 CODIGO_PAINEL = (
-    "' Quando um filtro do Painel muda (datas, produto ou parâmetro), ajusta o tamanho das séries dos gráficos.\n"
+    "' Quando um filtro do Painel muda (datas, produto, cliente ou parâmetro), ajusta o tamanho das séries dos gráficos.\n"
     "' (Worksheet_Change só dispara por ação do usuário, nunca durante a abertura do arquivo.)\n"
     "Option Explicit\n\nPrivate Sub Worksheet_Change(ByVal Target As Range)\n"
-    "    If Not Intersect(Target, Me.Range(\"I5:Z5\")) Is Nothing Then AjustarGraficos\nEnd Sub\n")
+    "    If Not Intersect(Target, Me.Range(\"I5:AD5\")) Is Nothing Then AjustarGraficos\nEnd Sub\n")
 RAIZ = os.path.dirname(AQUI)
 
 # ------------------------------------------------------------------ paleta (kit visual Samarco)
@@ -132,6 +132,13 @@ class Painel:
           left=1, left_color=BORDA, right=1, right_color=BORDA)
         F("card_sub", bg_color=BRANCO, font_color=TEXTO_SUAVE, font_size=8, indent=1,
           left=1, left_color=BORDA, right=1, right_color=BORDA)
+        F("card_kt", bg_color=BRANCO, font_color=AZUL, bold=True, font_size=20, indent=1, num_format='#,##0" kt"',
+          left=1, left_color=BORDA, right=1, right_color=BORDA)
+        F("tab_data_curta", bg_color=BRANCO, bottom=1, bottom_color=BORDA, num_format="dd/mm/yy", align="center")
+        F("int_t", num_format="#,##0", align="right")
+        F("txt_ctr", align="center")
+        F("num2", num_format="#,##0.00", align="center")
+        F("pct_afast", num_format="+0.0%;-0.0%", font_color=LARANJA, bold=True, align="center")
         F("card_fim", bg_color=BRANCO, bottom=1, bottom_color=BORDA, left=1, left_color=BORDA, right=1, right_color=BORDA)
         F("painel_branco", bg_color=BRANCO)
         F("resumo", bg_color=BRANCO, font_size=9, indent=1, left=1, left_color=BORDA, right=1, right_color=BORDA)
@@ -248,7 +255,9 @@ class Painel:
         self.aba_log()
         self.nomes()
         self.aba_calc()
+        self.calc_gestao()
         self.aba_painel()
+        self.aba_gestao()
         self.aba_estatisticas()
         self.aba_instrucoes()
         self.aba_m()
@@ -291,6 +300,7 @@ class Painel:
             ("Endereço do site do SharePoint", "cfgSite", self.site or ""),
             ("Biblioteca e pasta dentro do site (separe com /)", "cfgPasta", self.pasta or ""),
             ("Pasta local (somente para testes; ex.: C:\\Testes\\Embarques)", "cfgPastaLocal", ""),
+            ("Ler também as subpastas? (Sim/Não)", "cfgSubpastas", "Não"),
         ]
         for i, (rot, nome, val) in enumerate(linhas):
             r = 4 + i
@@ -298,6 +308,7 @@ class Painel:
             ws.write_string(r, 2, val, f["cfg_in"])
             self.wb.define_name(nome, f"=Config!$C${r + 1}")
         ws.data_validation("C5", {"validate": "list", "source": ["SharePoint", "Pasta local"]})
+        ws.data_validation("C9", {"validate": "list", "source": ["Não", "Sim"]})
         self.wf(ws, "D6", '=IF(C6="","PENDENTE: informar","")', f["pendente"], "" if self.site else "PENDENTE: informar")
         self.wf(ws, "D7", '=IF(AND(C5="SharePoint",C7=""),"PENDENTE: informar","")', f["pendente"],
                          "" if self.site else "")
@@ -331,12 +342,15 @@ class Painel:
 
         r0 = 22 + len(dados) + 1
         ws.write(r0, 1, "Histórico de mudanças do modelo da planilha de embarque e do painel", f["h2"])
-        ws.add_table(r0 + 1, 1, r0 + 2, 3, {
+        ws.add_table(r0 + 1, 1, r0 + 3, 3, {
             "name": "tbHistorico", "style": "Table Style Light 9",
             "columns": [{"header": "Data"}, {"header": "O que mudou"}, {"header": "Responsável"}],
             "data": [[dt.datetime(2026, 11, 30), "Versão 1.0: leitura das abas NAVIO e Farol automático "
-                      "(modelos antigo e novo); arredondamento por parâmetro.", "PENDENTE"]]})
+                      "(modelos antigo e novo); arredondamento por parâmetro.", "PENDENTE"],
+                     [dt.datetime(2026, 11, 30), "Versão 2.0: leitura única dos arquivos (consulta Carga); produto e "
+                      "data com buscas de reserva; filtro de cliente; aba Gestão; conformidade por massa.", "PENDENTE"]]})
         ws.write_datetime(r0 + 2, 1, dt.datetime(2026, 11, 30), f["data"])
+        ws.write_datetime(r0 + 3, 1, dt.datetime(2026, 11, 30), f["data"])
 
     # ---------------------------------------------------------- Dados (tabelas do Power Query)
     COLS_FATO = ["IdEmbarque", "Arquivo", "Navio", "Cliente", "Produto", "Data", "Massa", "Parâmetro", "Unidade",
@@ -344,7 +358,8 @@ class Painel:
                  "Afastamento"]
     COLS_EMB = ["IdEmbarque", "Embarque", "Arquivo", "Navio", "Cliente", "Produto", "Data", "Mês", "Massa",
                 "Avaliados", "Fora", "SemResultado", "StatusEmbarque"]
-    COLS_LOG = ["Arquivo", "Modificado", "Situação", "Motivo", "Navio", "Produto", "Data", "Parâmetros lidos"]
+    COLS_LOG = ["Arquivo", "Pasta", "Modificado", "Situação", "Motivo", "Navio", "Cliente", "Produto", "Data",
+                "Parâmetros lidos"]
 
     @staticmethod
     def _dt(d):
@@ -390,13 +405,15 @@ class Painel:
         ws.hide_gridlines(2)
         ws.set_column("A:A", 2)
         ws.set_column("B:B", 52)
-        ws.set_column("C:C", 16)
-        ws.set_column("D:D", 14)
-        ws.set_column("E:E", 70)
-        ws.set_column("F:F", 18)
-        ws.set_column("G:G", 11)
-        ws.set_column("H:H", 12)
-        ws.set_column("I:I", 10)
+        ws.set_column("C:C", 10)
+        ws.set_column("D:D", 16)
+        ws.set_column("E:E", 14)
+        ws.set_column("F:F", 64)
+        ws.set_column("G:G", 18)
+        ws.set_column("H:H", 16)
+        ws.set_column("I:I", 11)
+        ws.set_column("J:J", 11)
+        ws.set_column("K:K", 10)
         ws.write("B1", "Log da carga dos arquivos de embarque", f["h1"])
         ws.write("B2", "Uma linha por arquivo encontrado na pasta. Arquivos com problema são registrados aqui e "
                        "não interrompem a carga dos demais (regra R8).", f["txt_suave"])
@@ -432,13 +449,13 @@ class Painel:
             "type": "text", "criteria": "begins with", "value": "ATENÇÃO", "format": f["cf_fora"]})
         r0 = 6 + len(itens)
         ws.write(r0 - 1, 1, "Arquivos lidos", f["h2"])
-        dados = [[r["Arquivo"], r["Modificado"], r["Status"], r["Motivo"], r["Navio"], r["Produto"],
-                  self._dt(r["Data"]), r["Parametros"]] for r in sorted(L, key=lambda x: x["Arquivo"])]
-        ws.add_table(r0, 1, r0 + len(dados), 8, {
+        dados = [[r["Arquivo"], r["Pasta"], r["Modificado"], r["Status"], r["Motivo"], r["Navio"], r["Cliente"],
+                  r["Produto"], self._dt(r["Data"]), r["Parametros"]] for r in sorted(L, key=lambda x: x["Arquivo"])]
+        ws.add_table(r0, 1, r0 + len(dados), len(self.COLS_LOG), {
             "name": "tbLog", "style": "Table Style Light 9",
             "columns": [{"header": c, "format": {"Modificado": f["datahora"], "Data": f["data"]}.get(c)}
                         for c in self.COLS_LOG], "data": dados})
-        rng = f"D{r0 + 2}:D{r0 + 500}"
+        rng = f"E{r0 + 2}:E{r0 + 2000}"
         ws.conditional_format(rng, {"type": "cell", "criteria": "==", "value": '"Erro"', "format": f["cf_alerta"]})
         ws.conditional_format(rng, {"type": "cell", "criteria": "==", "value": '"Duplicado"', "format": f["cf_aviso"]})
         ws.conditional_format(rng, {"type": "cell", "criteria": "==", "value": '"OK com aviso"', "format": f["cf_aviso"]})
@@ -454,7 +471,8 @@ class Painel:
         # selEmb: 1 se o embarque está visível na segmentação de navios e dentro dos filtros de período e produto
         n("selEmb", 'LET(v_vis,SUBTOTAL(103,OFFSET(dEmbarque[[#Headers],[Navio]],SEQUENCE(ROWS(dEmbarque[Navio])),0)),'
                     'v_d,dEmbarque[Data],(v_vis>0)*(v_d>=dIni)*(v_d<=dFim)*'
-                    '(((fProduto="Todos")+(dEmbarque[Produto]=fProduto))>0)*(dEmbarque[IdEmbarque]<>""))')
+                    '(((fProduto="Todos")+(dEmbarque[Produto]=fProduto))>0)*'
+                    '(((fCliente="Todos")+(dEmbarque[Cliente]=fCliente))>0)*(dEmbarque[IdEmbarque]<>""))')
         n("selFato", "XLOOKUP(fEmbarque[IdEmbarque],dEmbarque[IdEmbarque],selEmb,0)")
         n("kAval", 'SUM(selEmb*((stEmb="Conforme")+(stEmb="Não conforme")))')
         n("kConf", 'SUM(selEmb*(stEmb="Conforme"))')
@@ -472,6 +490,11 @@ class Painel:
         n("kUmidSemMassa", "SUM(kUmidMask*(fEmbarque[Massa]<=0))")
         n("kNavSel", "IFERROR(ROWS(UNIQUE(FILTER(dEmbarque[Navio],selEmb=1))),0)")
         n("kNavTot", 'IFERROR(ROWS(UNIQUE(FILTER(dEmbarque[Navio],dEmbarque[Navio]<>""))),0)')
+        n("kMassa", "SUM(selEmb*dEmbarque[Massa])")
+        n("kMassaAval", 'SUM(selEmb*((stEmb="Conforme")+(stEmb="Não conforme"))*dEmbarque[Massa])')
+        n("kMassaConf", 'SUM(selEmb*(stEmb="Conforme")*dEmbarque[Massa])')
+        n("kPctMassa", 'IF(kMassaAval=0,"",kMassaConf/kMassaAval)')
+        n("kCliSel", "IFERROR(ROWS(UNIQUE(FILTER(dEmbarque[Cliente],selEmb=1))),0)")
         n("kLogErro", 'COUNTIFS(tbLog[Situação],"Erro")')
         n("kLogDup", 'COUNTIFS(tbLog[Situação],"Duplicado")')
         n("kLogAviso", 'COUNTIFS(tbLog[Situação],"OK com aviso")')
@@ -609,31 +632,107 @@ class Painel:
                    self.nc_vals, [None, f["data"]] + [None] * 7)
         self.wf(ws, "AI2", '=IF(INDEX(AJ2#,1,1)="",0,ROWS(AJ2#))', None, len(nc))
 
-    # ---------------------------------------------------------- Painel
-    LARG = {"A": 1.5, "BE": 9.0, "F": 1.5, "G": 7.6, "AE": 1.5}
+    # ---------------------------------------------------------- Calc: blocos por produto e por cliente
+    BLOCO_COLS = ["n", "aval", "conf", "pct", "massa", "massa_aval", "massa_conf", "pct_massa", "fora", "pend",
+                  "critico", "umid", "rotulo", "grafico"]
 
+    def bloco_grupo(self, ws, campo, col_cont, col_lista, linhas, dados):
+        """Tabela auxiliar por produto ou por cliente (linhas fixas; a lista se espalha em col_lista)."""
+        f = self.f
+        L = xl_col_to_name(col_lista)
+        ws.write(0, col_cont, "n" + campo)
+        ws.write(0, col_lista, campo)
+        for j, t in enumerate(self.BLOCO_COLS):
+            ws.write(0, col_lista + 1 + j, t)
+        self.spill(ws, 1, col_lista,
+                   f'IFERROR(LET(v_u,UNIQUE(FILTER(dEmbarque[{campo}],(selEmb=1)*(dEmbarque[{campo}]<>""))),'
+                   f'v_n,MMULT(--(v_u=TRANSPOSE(dEmbarque[{campo}])),selEmb),SORTBY(v_u,v_n,-1,v_u,1)),"")',
+                   [[nm] for nm, _ in dados] or [[""]])
+        self.wf(ws, 1, col_cont, f'=IF(INDEX({L}2#,1,1)="",0,ROWS({L}2#))', None, len(dados))
+        aval_s = '((stEmb="Conforme")+(stEmb="Não conforme"))'
+        for k in range(linhas):
+            r = 1 + k
+            K = f"${L}${r + 1}"
+            g = dados[k][1] if k < len(dados) else None
+            C = lambda j: xl_rowcol_to_cell(r, col_lista + 1 + j)
+            md = f'selEmb*(dEmbarque[{campo}]={K})'
+            mf = f'selFato*(fEmbarque[{campo}]={K})'
+            fs = [
+                (f'SUM({md})', g and g["n"]),
+                (f'SUM({md}*{aval_s})', g and g["aval"]),
+                (f'SUM({md}*(stEmb="Conforme"))', g and g["conf"]),
+                (f'IF({C(1)}=0,"–",{C(2)}/{C(1)})', g and (g["pct"] if g["pct"] is not None else "–")),
+                (f'SUM({md}*dEmbarque[Massa])', g and g["massa"]),
+                (f'SUM({md}*{aval_s}*dEmbarque[Massa])', g and g["massa_aval"]),
+                (f'SUM({md}*(stEmb="Conforme")*dEmbarque[Massa])', g and g["massa_conf"]),
+                (f'IF({C(5)}=0,"–",{C(6)}/{C(5)})', g and (g["pct_massa"] if g["pct_massa"] is not None else "–")),
+                (f'SUM({mf}*(fEmbarque[Status]="Fora"))', g and g["fora"]),
+                (f'SUM({md}*((stEmb="Pendente")+(stEmb="Em andamento")))', g and g["pend"]),
+                (f'LET(v_p,tbParametros[Parâmetro],v_c,MMULT(--(v_p=TRANSPOSE(fEmbarque[Parâmetro])),'
+                 f'{mf}*(fEmbarque[Status]="Fora")),IF(MAX(v_c)=0,"–",INDEX(SORTBY(v_p,v_c,-1),1)&" ("&MAX(v_c)&")"))',
+                 g and (f"{g['critico'][0]} ({g['critico'][1]})" if g["critico"] else "–")),
+                (f'LET(v_m,kUmidMask*(fEmbarque[{campo}]={K})*(fEmbarque[Massa]>0),v_w,SUM(v_m*fEmbarque[Massa]),'
+                 f'IF(v_w=0,"–",SUM(v_m*fEmbarque[Massa]*fEmbarque[Valor])/v_w))',
+                 g and (g["umid"] if g["umid"] is not None else "–")),
+                (f'{K}&" ("&{C(1)}&")"', g and f"{dados[k][0]} ({g['aval']})"),
+                (f'IF({C(1)}=0,NA(),{C(3)})', g and (g["pct"] if g["pct"] is not None else "#N/A")),
+            ]
+            for j, (form, val) in enumerate(fs):
+                vazio = "#N/A" if j == 13 else ""
+                self.formula(ws, C(j), f'IF({K}="",{"NA()" if j == 13 else chr(34) * 2},{form})', None,
+                             val if g else vazio)
+
+    def calc_gestao(self):
+        ws, R = self.ws["Calc"], self.R
+        clientes = ["Todos"] + sorted({d["Cliente"] for d in self.dEmb})
+        ws.write(0, 46, "Clientes")
+        self.spill(ws, 1, 46, 'VSTACK("Todos",SORT(UNIQUE(FILTER(dEmbarque[Cliente],dEmbarque[Cliente]<>""))))',
+                   [[c] for c in clientes])
+        self.wb.define_name("lstClientes", "=" + fx("Calc!$AU$2#"))
+        self.prod = R["por_produto"]
+        self.cli = R["por_cliente"]
+        self.bloco_grupo(ws, "Produto", 47, 48, 12, self.prod)
+        self.bloco_grupo(ws, "Cliente", 64, 65, 40, self.cli)
+        # colunas (letras) usadas no Painel, na Gestão e na macro
+        self.cP = {k: xl_col_to_name(49 + j) for j, k in enumerate(self.BLOCO_COLS)}
+        self.cC = {k: xl_col_to_name(66 + j) for j, k in enumerate(self.BLOCO_COLS)}
+        # maiores afastamentos relativos (top 10)
+        top = R["top_afast"]
+        self.top_vals = [[t["Navio"], self._dt(t["Data"]), t["Cliente"], t["Produto"], t["Parametro"],
+                          t["ValorComparado"], t["Unidade"], t["LimiteViolado"],
+                          t["LIE"] if t["LimiteViolado"] == "LIE" else t["LSE"], t["Afastamento"], t["AfastRel"]]
+                         for t in top]
+        ws.write(0, 82, "Top afastamentos")
+        self.spill(ws, 1, 82,
+                   'IFERROR(LET(v_m,(selFato=1)*(fEmbarque[Status]="Fora"),'
+                   'v_lim,IF(fEmbarque[LimiteViolado]="LIE",fEmbarque[LIE],fEmbarque[LSE]),'
+                   'v_r,IF(v_lim=0,0,fEmbarque[Afastamento]/ABS(v_lim)),'
+                   'v_t,FILTER(HSTACK(fEmbarque[Navio],fEmbarque[Data],fEmbarque[Cliente],fEmbarque[Produto],'
+                   'fEmbarque[Parâmetro],fEmbarque[ValorComparado],fEmbarque[Unidade],fEmbarque[LimiteViolado],v_lim,'
+                   'fEmbarque[Afastamento],v_r),v_m=1),TAKE(SORTBY(v_t,ABS(INDEX(v_t,0,11)),-1),10)),"")',
+                   self.top_vals or [[""]])
+
+    # ---------------------------------------------------------- Painel
     def aba_painel(self):
         ws, f, R = self.ws["Painel"], self.f, self.R
         ws.hide_gridlines(2)
-        ws.set_zoom(85)
+        ws.set_zoom(75)
         ws.set_column("A:A", 1.5, f["fundo"])
         ws.set_column("B:E", 9.0, f["fundo"])
         ws.set_column("F:F", 1.5, f["fundo"])
         ws.set_column("G:AD", 7.6, f["fundo"])
         ws.set_column("AE:AE", 1.5, f["fundo"])
         ws.set_column("AF:AZ", 7.6)
-        alturas = {0: 30, 1: 18, 2: 6, 3: 8, 4: 22, 5: 8, 6: 16, 7: 30, 8: 16, 9: 6, 10: 8, 11: 20}
+        # alturas em pontos (o gráfico é dimensionado em pixels = pontos × 4/3)
+        alt = {0: 30, 1: 18, 2: 6, 3: 6, 4: 20, 5: 6, 6: 14, 7: 26, 8: 14, 9: 5, 10: 6, 11: 18, 22: 5, 23: 6,
+               37: 6, 51: 14}
         for r in range(12, 22):
-            alturas[r] = 18
-        alturas.update({22: 6, 23: 8})
-        for r in range(24, 38):
-            alturas[r] = 20
-        alturas.update({38: 8, 39: 20, 40: 24})
-        for r in range(41, 49):
-            alturas[r] = 17
-        alturas[49] = 16
-        for r in range(0, 50):
-            ws.set_row(r, alturas.get(r, 15), f["fundo"])
+            alt[r] = 15
+        for r in list(range(24, 37)) + list(range(38, 51)):
+            alt[r] = 16
+        self.alt = alt
+        for r in range(0, 52):
+            ws.set_row(r, alt.get(r, 15), f["fundo"])
         # --- barra de título
         for r in range(0, 3):
             for c in range(0, 31):
@@ -644,8 +743,8 @@ class Painel:
               '&" "&RIGHT("0"&HOUR(cfgUltimaAtualizacao),2)&":"&RIGHT("0"&MINUTE(cfgUltimaAtualizacao),2))'
         ws.merge_range("G2:T2", "", f["subtitulo"])
         self.wf(ws, "G2", "=" + ult, f["subtitulo"],
-                         "Laboratório de Controle de Embarque – Unidade Ubu  |  Última atualização: ainda não atualizado "
-                         "(botão Atualizar dados)")
+                "Laboratório de Controle de Embarque – Unidade Ubu  |  Última atualização: ainda não atualizado "
+                "(botão Atualizar dados)")
         ws.insert_image("B1", os.path.join(AQUI, "logo", "samarco-logo-fundo-escuro.png"),
                         {"x_offset": 4, "y_offset": 8, "x_scale": 150 / 1880, "y_scale": 150 / 1880,
                          "object_position": 3, "description": "Logo Samarco"})
@@ -662,56 +761,59 @@ class Painel:
         ws.merge_range("I5:J5", "", f["entrada_data"])
         ws.merge_range("K5:L5", "Data final", f["rotulo_filtro"])
         ws.merge_range("M5:N5", "", f["entrada_data"])
-        ws.merge_range("O5:P5", "Produto", f["rotulo_filtro"])
-        ws.merge_range("Q5:S5", "Todos", f["entrada"])
-        ws.merge_range("T5:V5", "Parâmetro (gráficos)", f["rotulo_filtro"])
-        ws.merge_range("W5:Z5", ref.PARAM_UMIDADE, f["entrada"])
-        ws.merge_range("AA5:AD5", "Datas vazias = todo o histórico", f["dica"])
-        self.wb.define_name("fDataIniEntrada", "=Painel!$I$5")
-        self.wb.define_name("fDataFimEntrada", "=Painel!$M$5")
-        self.wb.define_name("fProduto", "=Painel!$Q$5")
-        self.wb.define_name("fParametro", "=Painel!$W$5")
-        self.wb.define_name("areaSegNavio", "=Painel!$B$7:$E$38")
-        ws.data_validation("I5", {"validate": "date", "criteria": ">=", "value": dt.date(2000, 1, 1),
-                                  "error_message": "Informe uma data (dd/mm/aaaa) ou deixe vazio."})
-        ws.data_validation("M5", {"validate": "date", "criteria": ">=", "value": dt.date(2000, 1, 1),
-                                  "error_message": "Informe uma data (dd/mm/aaaa) ou deixe vazio."})
-        ws.data_validation("Q5", {"validate": "list", "source": "=lstProdutos"})
-        ws.data_validation("W5", {"validate": "list", "source": "=lstParametros"})
-        # área da segmentação (criada pela macro)
-        for r in range(5, 38):
+        ws.write("O5", "Produto", f["rotulo_filtro"])
+        ws.merge_range("P5:R5", "Todos", f["entrada"])
+        ws.write("S5", "Cliente", f["rotulo_filtro"])
+        ws.merge_range("T5:W5", "Todos", f["entrada"])
+        ws.merge_range("X5:Y5", "Parâmetro", f["rotulo_filtro"])
+        ws.merge_range("Z5:AD5", ref.PARAM_UMIDADE, f["entrada"])
+        for nome, cel in [("fDataIniEntrada", "$I$5"), ("fDataFimEntrada", "$M$5"), ("fProduto", "$P$5"),
+                          ("fCliente", "$T$5"), ("fParametro", "$Z$5")]:
+            self.wb.define_name(nome, f"=Painel!{cel}")
+        self.wb.define_name("areaSegNavio", "=Painel!$B$7:$E$37")
+        for c in ("I5", "M5"):
+            ws.data_validation(c, {"validate": "date", "criteria": ">=", "value": dt.date(2000, 1, 1),
+                                   "error_message": "Informe uma data (dd/mm/aaaa) ou deixe vazio (todo o histórico)."})
+        ws.data_validation("P5", {"validate": "list", "source": "=lstProdutos"})
+        ws.data_validation("T5", {"validate": "list", "source": "=lstClientes"})
+        ws.data_validation("Z5", {"validate": "list", "source": "=lstParametros"})
+        ws.write_comment("I5", "Vazio = desde o primeiro embarque da pasta.")
+        for r in range(5, 37):
             for c in range(1, 5):
                 ws.write_blank(r, c, None, f["painel_branco"])
-        ws.merge_range("B8:E11", "A lista de navios aparece aqui depois de clicar em \"Atualizar dados\" "
+        ws.merge_range("B8:E12", "A lista de navios aparece aqui depois de clicar em \"Atualizar dados\" "
                                  "(é preciso habilitar as macros). Sem ela, todos os navios entram.", f["legenda"])
-        # --- cartões
+        # --- cartões (8)
+        sel = R["sel"]
+        pend = sum(d["StatusEmbarque"] in ("Pendente", "Em andamento") for d in sel)
+        base_av = sum(d["StatusEmbarque"] in ("Conforme", "Não conforme") for d in self.dEmb)
+        base_c = sum(d["StatusEmbarque"] == "Conforme" for d in self.dEmb)
+        semres = sum(1 for x in self.fEmb if x["Status"] == "Sem resultado")
         cards = [
             ("EMBARQUES AVALIADOS", "kAval", R["avaliados"], "card_val",
-             'IF(kPend>0,kPend&" em andamento/pendente(s), fora do cálculo","Todos os embarques do filtro avaliados")',
-             (f"{len([d for d in R['sel'] if d['StatusEmbarque'] in ('Pendente', 'Em andamento')])} em andamento/"
-              f"pendente(s), fora do cálculo")),
-            ("CONFORMIDADE DE EMBARQUES", "kPct", R["pct"], "card_pct",
+             'IF(kPend>0,kPend&" pendente(s) fora do cálculo","Todos avaliados")',
+             f"{pend} pendente(s) fora do cálculo" if pend else "Todos avaliados"),
+            ("CONFORMIDADE (EMBARQUES)", "kPct", R["pct"], "card_pct",
              '"Conformes: "&kConf&" de "&kAval', f"Conformes: {R['conformes']} de {R['avaliados']}"),
-            ("EMBARQUES NÃO CONFORMES", "kNC", R["nao_conformes"], "card_val",
-             '"Com ao menos um parâmetro fora"', "Com ao menos um parâmetro fora"),
-            ("RESULTADOS FORA DOS LIMITES", "kFora", R["fora"], "card_val",
-             '"Em "&kNC&" embarque(s) | "&kSemRes&" sem resultado"',
-             f"Em {R['nao_conformes']} embarque(s) | "
-             f"{sum(1 for x in self.fEmb if x['Status'] == 'Sem resultado')} sem resultado"),
-            ("META DE CONFORMIDADE", 'IF(cfgMeta="","PENDENTE",cfgMeta)', "PENDENTE", "card_pct",
-             'IF(cfgMeta="","Informe a meta na aba Config",IF(kAval=0,"Sem embarques avaliados",'
-             'IF(kPct>=cfgMeta,"Atende: +","Abaixo da meta: ")&FIXED((kPct-cfgMeta)*100,1)&" p.p."))',
-             "Informe a meta na aba Config"),
-            ("LINHA DE BASE (HISTÓRICO)", "kBasePct",
-             (sum(d["StatusEmbarque"] == "Conforme" for d in self.dEmb) /
-              max(1, sum(d["StatusEmbarque"] in ("Conforme", "Não conforme") for d in self.dEmb))), "card_pct",
-             '"Todos os "&kBaseAval&" embarques avaliados da pasta"',
-             f"Todos os {sum(d['StatusEmbarque'] in ('Conforme', 'Não conforme') for d in self.dEmb)} "
-             f"embarques avaliados da pasta"),
+            ("CONFORMIDADE (MASSA)", "kPctMassa", R["pct_massa"], "card_pct",
+             'FIXED(kMassaConf/1000,0)&" de "&FIXED(kMassaAval/1000,0)&" kt conformes"',
+             f"{fmt_num(R['massa_conf'] / 1000, 0)} de {fmt_num(R['massa_aval'] / 1000, 0)} kt conformes"),
+            ("MASSA EMBARCADA", "kMassa/1000", R["massa_total"] / 1000, "card_kt",
+             'kNavSel&" navios | "&kCliSel&" clientes"',
+             f"{len({d['Navio'] for d in sel})} navios | {len({d['Cliente'] for d in sel})} clientes"),
+            ("NÃO CONFORMES", "kNC", R["nao_conformes"], "card_val",
+             '"Embarques com parâmetro fora"', "Embarques com parâmetro fora"),
+            ("RESULTADOS FORA", "kFora", R["fora"], "card_val",
+             'kSemRes&" resultado(s) faltando"', f"{semres} resultado(s) faltando"),
+            ("META", 'IF(cfgMeta="","PENDENTE",cfgMeta)', "PENDENTE", "card_pct",
+             'IF(cfgMeta="","Informe na aba Config",IF(kAval=0,"Sem avaliados",'
+             'IF(kPct>=cfgMeta,"Atende: +","Abaixo: ")&FIXED((kPct-cfgMeta)*100,1)&" p.p."))',
+             "Informe na aba Config"),
+            ("LINHA DE BASE", "kBasePct", base_c / base_av if base_av else "", "card_pct",
+             '"Histórico: "&kBaseAval&" embarques"', f"Histórico: {base_av} embarques"),
         ]
         for i, (tit, form, val, fv, sub, subv) in enumerate(cards):
-            c0 = 6 + 4 * i
-            c1 = c0 + 3
+            c0, c1 = 6 + 3 * i, 8 + 3 * i
             rng = lambda r: f"{xl_col_to_name(c0)}{r}:{xl_col_to_name(c1)}{r}"
             ws.merge_range(rng(7), tit, f["card_tit"])
             ws.merge_range(rng(8), "", f[fv])
@@ -719,9 +821,9 @@ class Painel:
             ws.merge_range(rng(9), "", f["card_sub"])
             self.formula(ws, f"{xl_col_to_name(c0)}9", sub, f["card_sub"], subv)
             ws.merge_range(rng(10), "", f["card_fim"])
-        ws.conditional_format("K8", {"type": "formula", "criteria": "=AND(cfgMeta<>\"\",ISNUMBER(kPct),kPct<cfgMeta)",
+        ws.conditional_format("J8", {"type": "formula", "criteria": '=AND(cfgMeta<>"",ISNUMBER(kPct),kPct<cfgMeta)',
                                      "format": f["cf_fora"]})
-        ws.conditional_format("W8", {"type": "formula", "criteria": '=cfgMeta=""', "format": f["cf_cinza"]})
+        ws.conditional_format("AA8", {"type": "formula", "criteria": '=cfgMeta=""', "format": f["cf_cinza"]})
         # --- resumo gerencial (10 linhas, por fórmula)
         ws.merge_range("G12:R12", "RESUMO GERENCIAL", f["sec"])
         for i, (form, val) in enumerate(self.linhas_resumo()):
@@ -729,61 +831,47 @@ class Painel:
             ws.merge_range(f"G{r}:R{r}", "", f["resumo"])
             self.formula(ws, f"G{r}", form, f["resumo"], val)
         ws.merge_range("G23:R23", "", f["resumo_fim"])
-        # --- painéis brancos atrás dos gráficos
-        for (r0, r1, c0, c1) in [(11, 22, 18, 29), (24, 37, 6, 13), (24, 37, 14, 21), (24, 37, 22, 29)]:
+        for (r0, r1, c0, c1) in [(11, 22, 18, 29), (24, 36, 6, 13), (24, 36, 14, 21), (24, 36, 22, 29),
+                                 (38, 50, 6, 13), (38, 50, 14, 21)]:
             for r in range(r0, r1 + 1):
                 for c in range(c0, c1 + 1):
                     ws.write_blank(r, c, None, f["painel_branco"])
         self.graficos(ws)
-        # --- tabela de não conformes (8 mais recentes)
-        ws.merge_range("G40:AD40", "", f["sec"])
-        self.formula(ws, "G40", '"EMBARQUES NÃO CONFORMES – RESULTADOS FORA DOS LIMITES (mais recentes; '
-                                '"&IF(Calc!$AI$2>8,"8 de "&Calc!$AI$2&" – lista completa na aba Estatísticas",'
-                                'Calc!$AI$2&" no período")&")"',
-                     f["sec"], f"EMBARQUES NÃO CONFORMES – RESULTADOS FORA DOS LIMITES (mais recentes; "
-                               + (f"8 de {len(self.nc_vals)} – lista completa na aba Estatísticas" if len(self.nc_vals) > 8
-                                  else f"{len(self.nc_vals)} no período") + ")")
-        colunas = [("Navio", 6, 9, 1, "tab_txt"), ("Data", 10, 11, 2, "tab_data"), ("Parâmetro", 12, 15, 3, "tab_txt"),
-                   ("Valor comparado", 16, 17, 4, "tab_num"), ("Unidade", 18, 18, 5, "tab_ctr"),
-                   ("Limite violado", 19, 20, 6, "tab_ctr"), ("Valor do limite", 21, 22, 7, "tab_num"),
-                   ("Afastamento", 23, 24, 8, "tab_afast"), ("Produto", 25, 29, 9, "tab_ctr")]
+        # --- não conformes recentes (10)
+        ws.merge_range("W39:AD39", "", f["sec"])
+        self.formula(ws, "W39", '"NÃO CONFORMES RECENTES ("&Calc!$AI$2&")"', f["sec"],
+                     f"NÃO CONFORMES RECENTES ({len(self.nc_vals)})")
+        colunas = [("Navio", 22, 23, 1, "tab_txt"), ("Data", 24, 24, 2, "tab_data_curta"),
+                   ("Parâmetro", 25, 26, 3, "tab_txt"), ("Valor", 27, 27, 4, "tab_num"),
+                   ("Afastamento", 28, 29, 8, "tab_afast")]
         for tit, c0, c1, _, _ in colunas:
             if c0 == c1:
-                ws.write(40, c0, tit, f["tab_cab"])
+                ws.write(39, c0, tit, f["tab_cab"])
             else:
-                ws.merge_range(40, c0, 40, c1, tit, f["tab_cab"])
-        for k in range(1, 9):
-            r = 40 + k
+                ws.merge_range(39, c0, 39, c1, tit, f["tab_cab"])
+        for k in range(1, 11):
+            r = 39 + k
             for tit, c0, c1, j, fm in colunas:
                 v = self.nc_vals[k - 1][j - 1] if k <= len(self.nc_vals) else ""
                 if c0 != c1:
                     ws.merge_range(r, c0, r, c1, "", f[fm])
-                cel = xl_rowcol_to_cell(r, c0)
-                if k == 1 and not self.nc_vals and j == 1:
-                    form = 'IF(Calc!$AI$2=0,"Nenhum resultado fora dos limites no período selecionado.",' \
-                           f'INDEX(Calc!$AJ$2#,{k},{j}))'
-                else:
-                    form = f'IF({k}>Calc!$AI$2,"",INDEX(Calc!$AJ$2#,{k},{j}))'
-                self.formula(ws, cel, form, f[fm], v)
-        ws.write(49, 6, "Fontes e fórmulas de cada indicador: aba Instruções. Período, produto e navios: filtros "
-                        "acima. LIE/LSE = limites de especificação da própria planilha de embarque (não são limites "
-                        "de controle). Valores comparados após o arredondamento definido na aba Config.", f["rodape"])
-        # legenda (coluna esquerda)
-        ws.merge_range("B40:E40", "LEGENDA", f["sec"])
-        ws.merge_range("B41:E41", "■ Dentro dos limites", f["leg_dentro"])
-        ws.merge_range("B42:E42", "■ Fora dos limites", f["leg_fora"])
-        ws.merge_range("B43:E49", "Igual ao limite = Dentro. Sem resultado e Sem especificação não entram na "
-                                  "conformidade. Embarques em andamento ou pendentes aparecem na aba Estatísticas.",
-                       f["legenda"])
-        # impressão: A4 paisagem, uma página
+                self.formula(ws, xl_rowcol_to_cell(r, c0), f'IF({k}>Calc!$AI$2,"",INDEX(Calc!$AJ$2#,{k},{j}))', f[fm], v)
+        ws.merge_range("W51:AD51", "Lista completa e pendências: aba Estatísticas", f["dica"])
+        ws.write(51, 6, "Indicadores, fórmulas e fontes: aba Instruções. Por produto e por cliente: aba Gestão. "
+                        "LIE/LSE = limites de especificação da própria planilha (não são limites de controle). "
+                        "Valores comparados após o arredondamento da aba Config.", f["rodape"])
+        ws.merge_range("B39:E39", "LEGENDA", f["sec"])
+        ws.merge_range("B40:E40", "■ Dentro dos limites", f["leg_dentro"])
+        ws.merge_range("B41:E41", "■ Fora dos limites", f["leg_fora"])
+        ws.merge_range("B42:E51", "Igual ao limite = Dentro. Conformidade por massa = toneladas dos embarques "
+                                  "conformes ÷ toneladas dos embarques avaliados. Sem resultado e Sem especificação "
+                                  "não entram na conformidade.", f["legenda"])
         ws.set_landscape()
         ws.set_paper(9)
         ws.fit_to_pages(1, 1)
-        ws.print_area("A1:AE50")
+        ws.print_area("A1:AE52")
         ws.set_margins(left=0.25, right=0.25, top=0.3, bottom=0.3)
         ws.center_horizontally()
-        ws.set_header("")
-        ws.set_footer("")
 
     def linhas_resumo(self):
         R = self.R
@@ -791,49 +879,59 @@ class Painel:
         fim = max(d["Data"] for d in self.dEmb)
         par = R["pareto"]
         um = R["umidade_ponderada"]
-        mens = [m for m in R["mensal"]]
-        nc_emb = sorted([d for d in R["sel"] if d["StatusEmbarque"] == "Não conforme"], key=lambda d: d["Data"],
-                        reverse=True)
+        mens = R["mensal"]
+        P = lambda n, c: f"Calc!${c}$2:${c}${1 + n}"
         L = []
-        L.append(('"Período: "&' + dtxt("dIni") + '&" a "&' + dtxt("dFim") + '&"  |  Produto: "&fProduto&'
-                  '"  |  Navios: "&IF(kNavSel=kNavTot,"todos ("&kNavTot&")",kNavSel&" de "&kNavTot)',
-                  f"Período: {fmt_data(ini)} a {fmt_data(fim)}  |  Produto: Todos  |  Navios: todos "
+        L.append(('"Período: "&' + dtxt("dIni") + '&" a "&' + dtxt("dFim") + '&" | Produto: "&fProduto&'
+                  '" | Cliente: "&fCliente&" | Navios: "&IF(kNavSel=kNavTot,"todos ("&kNavTot&")",kNavSel&" de "&kNavTot)',
+                  f"Período: {fmt_data(ini)} a {fmt_data(fim)} | Produto: Todos | Cliente: Todos | Navios: todos "
                   f"({len({d['Navio'] for d in self.dEmb})})"))
         L.append(('IF(kAval=0,"Nenhum embarque com resultados no período selecionado.",kConf&" de "&kAval&'
                   '" embarques avaliados ("&FIXED(kPct*100,1)&"%) ficaram com todos os parâmetros dentro dos limites.")',
                   f"{R['conformes']} de {R['avaliados']} embarques avaliados ({fmt_num(R['pct'] * 100, 1)}%) ficaram "
                   f"com todos os parâmetros dentro dos limites."))
-        L.append(('IF(cfgMeta="","Meta de conformidade: PENDENTE (informar na aba Config).",IF(kAval=0,'
-                  '"Meta de conformidade: "&FIXED(cfgMeta*100,1)&"%.","Meta de conformidade: "&FIXED(cfgMeta*100,1)&'
-                  '"% – resultado "&IF(kPct>=cfgMeta,"atende (+","não atende (")&FIXED((kPct-cfgMeta)*100,1)&" p.p.)."))',
-                  "Meta de conformidade: PENDENTE (informar na aba Config)."))
+        L.append(('IF(kMassaAval=0,"Conformidade por massa: sem massa nos embarques avaliados.",'
+                  '"Por massa, "&FIXED(kPctMassa*100,1)&"% da tonelagem avaliada saiu conforme ("&FIXED(kMassaConf/1000,1)&'
+                  '" de "&FIXED(kMassaAval/1000,1)&" kt).")',
+                  f"Por massa, {fmt_num(R['pct_massa'] * 100, 1)}% da tonelagem avaliada saiu conforme "
+                  f"({fmt_num(R['massa_conf'] / 1000, 1)} de {fmt_num(R['massa_aval'] / 1000, 1)} kt)."))
         base_av = sum(d["StatusEmbarque"] in ("Conforme", "Não conforme") for d in self.dEmb)
         base_c = sum(d["StatusEmbarque"] == "Conforme" for d in self.dEmb)
-        L.append(('IF(kBaseAval=0,"Linha de base: sem embarques avaliados na pasta.","Linha de base (todo o histórico '
-                  'da pasta): "&FIXED(kBasePct*100,1)&"% de "&kBaseAval&" embarques avaliados.")',
-                  f"Linha de base (todo o histórico da pasta): {fmt_num(base_c / base_av * 100, 1)}% de {base_av} "
-                  f"embarques avaliados."))
+        L.append(('IF(cfgMeta="","Meta: PENDENTE (informar na aba Config)","Meta: "&FIXED(cfgMeta*100,1)&"%"&'
+                  'IF(kAval=0,""," – "&IF(kPct>=cfgMeta,"atende (+","não atende (")&FIXED((kPct-cfgMeta)*100,1)&" p.p.)"))&'
+                  '" | Linha de base histórica: "&IF(kBaseAval=0,"–",FIXED(kBasePct*100,1)&"% ("&kBaseAval&" embarques)")&"."',
+                  f"Meta: PENDENTE (informar na aba Config) | Linha de base histórica: "
+                  f"{fmt_num(base_c / base_av * 100, 1)}% ({base_av} embarques)."))
         top = par[0] if par else None
         emp = [p for p in par[1:] if top and p[1] == top[1]]
         L.append(('IF(kFora=0,"Nenhum resultado fora dos limites no período.","Parâmetro com mais desvios: "&'
-                  'INDEX(Calc!$A$2#,1,1)&" ("&INDEX(Calc!$A$2#,1,2)&" ocorrência(s) de "&kFora&" resultado(s) fora)"&'
+                  'INDEX(Calc!$A$2#,1,1)&" ("&INDEX(Calc!$A$2#,1,2)&" de "&kFora&" resultados fora)"&'
                   'IF(INDEX(Calc!$A$2#,2,2)=INDEX(Calc!$A$2#,1,2),", empatado com "&INDEX(Calc!$A$2#,2,1),"")&".")',
                   ("Nenhum resultado fora dos limites no período." if not top else
-                   f"Parâmetro com mais desvios: {top[0]} ({top[1]} ocorrência(s) de {R['fora']} resultado(s) fora)"
+                   f"Parâmetro com mais desvios: {top[0]} ({top[1]} de {R['fora']} resultados fora)"
                    + (f", empatado com {emp[0][0]}" if emp else "") + ".")))
-        lista = ", ".join(d["Embarque"] for d in nc_emb[:2])
-        L.append(('IF(kNC=0,"Embarques não conformes: nenhum.","Não conformes (mais recentes): "&TEXTJOIN(", ",TRUE,'
-                  'TAKE(SORTBY(FILTER(dEmbarque[Embarque],selEmb*(stEmb="Não conforme")),'
-                  'FILTER(dEmbarque[Data],selEmb*(stEmb="Não conforme")),-1),2))&IF(kNC>2," e mais "&(kNC-2),"")&".")',
-                  "Embarques não conformes: nenhum." if not nc_emb else
-                  f"Não conformes (mais recentes): {lista}" + (f" e mais {len(nc_emb) - 2}" if len(nc_emb) > 2 else "") + "."))
+
+        def pior(rotulo, dados, n, lista, pct, aval):
+            ok = [(nm, g) for nm, g in dados if g["pct"] is not None]
+            if ok:
+                mn = min(g["pct"] for _, g in ok)
+                nm, g = next((nm, g) for nm, g in ok if g["pct"] == mn)
+                txt = f"{rotulo} com menor conformidade: {nm} ({fmt_num(mn * 100, 1)}%, {g['aval']} avaliados)."
+            else:
+                txt = f"{rotulo} com menor conformidade: sem embarques avaliados."
+            form = (f'LET(v_n,{P(n, lista)},v_p,{P(n, pct)},v_a,{P(n, aval)},v_ok,ISNUMBER(v_p),'
+                    f'IF(SUM(--v_ok)=0,"{rotulo} com menor conformidade: sem embarques avaliados.",'
+                    f'LET(v_m,MIN(IF(v_ok,v_p)),v_i,XMATCH(1,v_ok*(v_p=v_m)),'
+                    f'"{rotulo} com menor conformidade: "&INDEX(v_n,v_i)&" ("&FIXED(v_m*100,1)&"%, "&INDEX(v_a,v_i)&'
+                    f'" avaliados).")))')
+            return form, txt
+        L.append(pior("Produto", self.prod, 12, xl_col_to_name(48), self.cP["pct"], self.cP["aval"]))
+        L.append(pior("Cliente", self.cli, 40, xl_col_to_name(65), self.cC["pct"], self.cC["aval"]))
         L.append(('"Umidade média ponderada pela massa: "&IF(kUmidPond="","não calculada (sem massa embarcada)",'
-                  'FIXED(kUmidPond,2)&" %")&IF(kUmidSemMassa>0," – "&kUmidSemMassa&" embarque(s) sem massa ficaram fora '
-                  'da média.",".")',
+                  'FIXED(kUmidPond,2)&" %")&IF(kUmidSemMassa>0," – "&kUmidSemMassa&" embarque(s) sem massa fora da média.",".")',
                   "Umidade média ponderada pela massa: " + ("não calculada (sem massa embarcada)" if um is None
                                                              else fmt_num(um, 2) + " %")
-                  + (f" – {R['umidade_sem_massa']} embarque(s) sem massa ficaram fora da média."
-                     if R["umidade_sem_massa"] else ".")))
+                  + (f" – {R['umidade_sem_massa']} embarque(s) sem massa fora da média." if R["umidade_sem_massa"] else ".")))
         if len(mens) >= 2:
             (m1, p1, _), (m2, p2, _) = mens[-2], mens[-1]
             tend = (f"Tendência: conformidade de {m2:%m/%Y} = {fmt_num(p2 * 100, 1)}% contra "
@@ -853,9 +951,6 @@ class Painel:
                   '" arquivo(s) com erro e "&kLogDup&" duplicado(s) no Log."',
                   f"Pendências: {pend} embarque(s) em andamento ou com resultado faltando; {erros} arquivo(s) com erro e "
                   f"{dups} duplicado(s) no Log."))
-        L.append(('"Ação sugerida: priorizar a análise de causa dos parâmetros no topo do Pareto e dos embarques não conformes."',
-                  "Ação sugerida: priorizar a análise de causa dos parâmetros no topo do Pareto e dos embarques não "
-                  "conformes."))
         return L
 
     # ---------------------------------------------------------- gráficos
@@ -866,8 +961,14 @@ class Painel:
         wb = self.wb
         fonte = {"name": FONTE, "size": 8, "color": TEXTO_SUAVE}
         tit = lambda t: {"name": t, "name_font": {"name": FONTE, "size": 9, "bold": True, "color": AZUL_TITULO}}
-        prev = self.previa
-        # 1) Pareto
+        px = lambda r0, r1: round(sum(self.alt[r] for r in range(r0, r1 + 1)) * 4 / 3)
+        W, H = 8 * 58 - 8, px(24, 36) - 4
+        area = {"border": {"none": True}, "fill": {"color": BRANCO}}
+        grade = {"visible": True, "line": {"color": BORDA}}
+
+        def pos(cel, ch):
+            ws.insert_chart(cel, ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
+        # Pareto
         ch = wb.add_chart({"type": "column", "name": "grfPareto"})
         ch.add_series({"name": "Resultados fora", "categories": self._fixo("A", self.n_param),
                        "values": self._fixo("B", self.n_param), "fill": {"color": LARANJA}, "gap": 60,
@@ -875,72 +976,78 @@ class Painel:
         ln = wb.add_chart({"type": "line"})
         ln.add_series({"name": "% acumulado", "categories": self._fixo("A", self.n_param),
                        "values": self._fixo("C", self.n_param), "y2_axis": True,
-                       "line": {"color": AZUL, "width": 1.5}, "marker": {"type": "circle", "size": 4,
-                                                                          "fill": {"color": AZUL}, "border": {"color": AZUL}}})
+                       "line": {"color": AZUL, "width": 1.5},
+                       "marker": {"type": "circle", "size": 4, "fill": {"color": AZUL}, "border": {"color": AZUL}}})
         ch.combine(ln)
         ch.set_title(tit("Pareto de resultados fora por parâmetro"))
         ch.set_x_axis({"num_font": {**fonte, "rotation": -35}, "line": {"color": CINZA}})
-        ch.set_y_axis({"name": "ocorrências", "name_font": fonte, "num_font": fonte, "min": 0,
-                       "major_gridlines": {"visible": True, "line": {"color": BORDA}}, "line": {"none": True}})
+        ch.set_y_axis({"num_font": fonte, "min": 0, "major_gridlines": grade, "line": {"none": True}})
         ln.set_y2_axis({"num_format": "0%", "min": 0, "max": 1, "num_font": fonte, "line": {"none": True}})
         ch.set_legend({"position": "top", "font": fonte})
-        ch.set_chartarea({"border": {"none": True}, "fill": {"color": BRANCO}})
-        ch.set_size({"width": 12 * 58 - 8, "height": 20 + 18 * 10 + 6 + 2})
-        ws.insert_chart("S12", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
-        # 2) Evolução mensal
+        ch.set_chartarea(area)
+        ch.set_size({"width": 12 * 58 - 8, "height": px(11, 22) - 4})
+        pos("S12", ch)
+        # Evolução mensal
         n = self.n_meses
-        cat_m = self._fixo("K", n)
         ch = wb.add_chart({"type": "column", "name": "grfMensal"})
-        ch.add_series({"name": "Conformidade (%)", "categories": cat_m,
-                       "values": self._fixo("M", n),
-                       "fill": {"color": AZUL}, "gap": 80,
-                       "data_labels": {"value": True, "num_format": "0%", "font": fonte}})
+        ch.add_series({"name": "Conformidade (%)", "categories": self._fixo("K", n), "values": self._fixo("M", n),
+                       "fill": {"color": AZUL}, "gap": 70, "data_labels": {"value": True, "num_format": "0%", "font": fonte}})
         lm = wb.add_chart({"type": "line"})
-        lm.add_series({"name": "Meta", "categories": cat_m,
-                       "values": self._fixo("N", n),
+        lm.add_series({"name": "Meta", "categories": self._fixo("K", n), "values": self._fixo("N", n),
                        "line": {"color": AMARELO, "width": 2, "dash_type": "dash"}})
         ch.combine(lm)
         ch.set_title(tit("Conformidade de embarques por mês"))
-        ch.set_y_axis({"num_format": "0%", "min": 0, "max": 1, "num_font": fonte,
-                       "major_gridlines": {"visible": True, "line": {"color": BORDA}}, "line": {"none": True}})
+        ch.set_y_axis({"num_format": "0%", "min": 0, "max": 1, "num_font": fonte, "major_gridlines": grade,
+                       "line": {"none": True}})
         ch.set_x_axis({"num_font": fonte, "line": {"color": CINZA}})
         ch.set_legend({"position": "top", "font": fonte})
-        ch.set_chartarea({"border": {"none": True}, "fill": {"color": BRANCO}})
-        ch.set_size({"width": 8 * 58 - 8, "height": 14 * 20 - 4})
-        ws.insert_chart("G25", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
-        # 3) Resultados por navio em ordem cronológica com LIE e LSE
+        ch.set_chartarea(area)
+        ch.set_size({"width": W, "height": H})
+        pos("G25", ch)
+        # Por produto e por cliente (barras horizontais)
+        for nome, titulo, cols, n, cel in [
+                ("grfProduto", "Conformidade por produto (nº de avaliados)", self.cP, len(self.prod), "O25"),
+                ("grfCliente", "Conformidade por cliente – 8 com mais embarques", self.cC, min(8, len(self.cli)), "W25")]:
+            ch = wb.add_chart({"type": "bar", "name": nome})
+            ch.add_series({"name": "Conformidade (%)", "categories": self._fixo(cols["rotulo"], n),
+                           "values": self._fixo(cols["grafico"], n), "fill": {"color": AZUL}, "gap": 50,
+                           "data_labels": {"value": True, "num_format": "0%", "font": fonte}})
+            ch.set_title(tit(titulo))
+            # Em gráfico de barras o XlsxWriter troca os eixos: y = categorias, x = valores
+            ch.set_y_axis({"reverse": True, "crossing": "max", "num_font": fonte, "line": {"color": CINZA}})
+            ch.set_x_axis({"num_format": "0%", "min": 0, "max": 1, "num_font": fonte, "major_gridlines": grade,
+                           "line": {"none": True}})
+            ch.set_legend({"none": True})
+            ch.set_chartarea(area)
+            ch.set_size({"width": W, "height": H})
+            pos(cel, ch)
+        # Resultados por embarque
         n = len(self.serie)
-        cat_s = self._fixo("Q", n)
         ch = wb.add_chart({"type": "line", "name": "grfSerie"})
-        ch.add_series({"name": "Resultado", "categories": cat_s,
-                       "values": self._fixo("R", n),
+        ch.add_series({"name": "Resultado", "categories": self._fixo("Q", n), "values": self._fixo("R", n),
                        "line": {"color": AZUL_CINZA, "width": 1.75},
                        "marker": {"type": "circle", "size": 5, "fill": {"color": AZUL}, "border": {"color": AZUL}}})
-        ch.add_series({"name": "LIE (especificação)", "categories": cat_s,
-                       "values": self._fixo("S", n),
+        ch.add_series({"name": "LIE (especificação)", "categories": self._fixo("Q", n), "values": self._fixo("S", n),
                        "line": {"color": AZUL, "width": 1.25, "dash_type": "dash"}})
-        ch.add_series({"name": "LSE (especificação)", "categories": cat_s,
-                       "values": self._fixo("T", n),
+        ch.add_series({"name": "LSE (especificação)", "categories": self._fixo("Q", n), "values": self._fixo("T", n),
                        "line": {"color": AZUL, "width": 1.25, "dash_type": "long_dash"}})
-        ch.add_series({"name": "Fora", "categories": cat_s,
-                       "values": self._fixo("U", n),
+        ch.add_series({"name": "Fora", "categories": self._fixo("Q", n), "values": self._fixo("U", n),
                        "line": {"none": True},
                        "marker": {"type": "circle", "size": 7, "fill": {"color": LARANJA}, "border": {"color": LARANJA}}})
         ch.show_na_as_empty_cell()
         ch.set_title(tit("Resultados por embarque (parâmetro selecionado)"))
         ch.set_x_axis({"num_font": {**fonte, "rotation": -45}, "line": {"color": CINZA}})
-        ch.set_y_axis({"num_font": fonte, "major_gridlines": {"visible": True, "line": {"color": BORDA}},
-                       "line": {"none": True}, "num_format": "#,##0.0##"})
+        ch.set_y_axis({"num_font": fonte, "major_gridlines": grade, "line": {"none": True}, "num_format": "#,##0.0##"})
         ch.set_legend({"position": "top", "font": fonte})
-        ch.set_chartarea({"border": {"none": True}, "fill": {"color": BRANCO}})
-        ch.set_size({"width": 8 * 58 - 8, "height": 14 * 20 - 4})
-        ws.insert_chart("O25", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
-        # 4) Histograma com limites marcados
+        ch.set_chartarea(area)
+        ch.set_size({"width": W, "height": H})
+        pos("G39", ch)
+        # Distribuição
         ch = wb.add_chart({"type": "scatter", "name": "grfHist"})
         ch.add_series({"name": "Frequência", "categories": "=Calc!$AB$2:$AB$11", "values": "=Calc!$AC$2:$AC$11",
                        "marker": {"type": "none"},
                        "y_error_bars": {"type": "percentage", "value": 100, "direction": "minus", "end_style": 0,
-                                        "line": {"color": AZUL_CINZA, "width": 20}}})
+                                        "line": {"color": AZUL_CINZA, "width": 18}}})
         ch.add_series({"name": "LIE (especificação)", "categories": "=Calc!$AE$2:$AE$3", "values": "=Calc!$AF$2:$AF$3",
                        "marker": {"type": "none"}, "line": {"color": AZUL, "width": 1.75, "dash_type": "dash"}})
         ch.add_series({"name": "LSE (especificação)", "categories": "=Calc!$AG$2:$AG$3", "values": "=Calc!$AH$2:$AH$3",
@@ -948,12 +1055,116 @@ class Painel:
         ch.set_title(tit("Distribuição do parâmetro selecionado"))
         ch.set_x_axis({"num_font": fonte, "num_format": "#,##0.0##", "line": {"color": CINZA},
                        "major_gridlines": {"visible": False}})
-        ch.set_y_axis({"name": "embarques", "name_font": fonte, "num_font": fonte, "min": 0,
-                       "major_gridlines": {"visible": True, "line": {"color": BORDA}}, "line": {"none": True}})
+        ch.set_y_axis({"num_font": fonte, "min": 0, "major_gridlines": grade, "line": {"none": True}})
         ch.set_legend({"position": "top", "font": fonte})
-        ch.set_chartarea({"border": {"none": True}, "fill": {"color": BRANCO}})
-        ch.set_size({"width": 8 * 58 - 8, "height": 14 * 20 - 4})
-        ws.insert_chart("W25", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
+        ch.set_chartarea(area)
+        ch.set_size({"width": W, "height": H})
+        pos("O39", ch)
+
+    # ---------------------------------------------------------- Gestão
+    def aba_gestao(self):
+        ws, f, R = self.ws["Gestão"], self.f, self.R
+        ws.hide_gridlines(2)
+        ws.set_zoom(85)
+        ws.set_column("A:A", 2)
+        ws.set_column("B:B", 22)
+        ws.set_column("C:L", 11.5)
+        ws.set_column("M:M", 2)
+        ws.set_column("N:N", 16)
+        ws.set_column("O:X", 11)
+        ws.set_column("Y:Y", 9.5)
+        ws.write("B1", "Gestão – desempenho por produto e por cliente", f["h1"])
+        self.formula(ws, "B2", '"Filtros do Painel: "&' + dtxt("dIni") + '&" a "&' + dtxt("dFim") +
+                     '&" | produto: "&fProduto&" | cliente: "&fCliente&" | navios: "&kNavSel&" de "&kNavTot',
+                     f["txt_suave"], "Filtros do Painel: " + fmt_data(min(d["Data"] for d in self.dEmb)) + " a " +
+                     fmt_data(max(d["Data"] for d in self.dEmb)) + " | produto: Todos | cliente: Todos")
+        cab = ["Embarques", "Avaliados", "Conformes", "% conformidade", "Massa (t)", "% massa conforme",
+               "Resultados fora", "Parâmetro mais crítico", "Umidade ponderada (%)", "Pendentes / em andamento"]
+        chaves = ["n", "aval", "conf", "pct", "massa", "pct_massa", "fora", "critico", "umid", "pend"]
+        fmts = [f["int"], f["int"], f["int"], f["pct"], f["int_t"], f["pct"], f["int"], f["txt_ctr"], f["num2"], f["int"]]
+        val_ref = {"n": "n", "aval": "aval", "conf": "conf", "pct": "pct", "massa": "massa", "pct_massa": "pct_massa",
+                   "fora": "fora", "critico": "critico", "umid": "umid", "pend": "pend"}
+
+        def tabela(r0, titulo, rotulo, cols, col_lista, dados, linhas):
+            ws.write(r0, 1, titulo, f["h2"])
+            ws.set_row(r0 + 1, 32)
+            ws.write(r0 + 1, 1, rotulo, f["cab"])
+            for j, t in enumerate(cab):
+                ws.write(r0 + 1, 2 + j, t, f["cab"])
+            L = xl_col_to_name(col_lista)
+            for k in range(linhas):
+                r = r0 + 2 + k
+                g = dados[k][1] if k < len(dados) else None
+                self.formula(ws, xl_rowcol_to_cell(r, 1), f'IF(Calc!${L}${k + 2}="","",Calc!${L}${k + 2})', f["rotulo"],
+                             dados[k][0] if g else "")
+                for j, ch in enumerate(chaves):
+                    v = ""
+                    if g:
+                        v = g[val_ref[ch]]
+                        if ch == "critico":
+                            v = f"{v[0]} ({v[1]})" if v else "–"
+                        elif v is None:
+                            v = "–"
+                    self.formula(ws, xl_rowcol_to_cell(r, 2 + j), f'IF(Calc!${L}${k + 2}="","",Calc!${cols[ch]}${k + 2})',
+                                 fmts[j], v)
+            r1 = r0 + 1 + linhas
+            ws.conditional_format(r0 + 2, 5, r1, 5, {"type": "data_bar", "bar_color": AZUL_CINZA, "bar_solid": True,
+                                                     "min_type": "num", "min_value": 0, "max_type": "num", "max_value": 1})
+            ws.conditional_format(r0 + 2, 7, r1, 7, {"type": "data_bar", "bar_color": AZUL_CINZA, "bar_solid": True,
+                                                     "min_type": "num", "min_value": 0, "max_type": "num", "max_value": 1})
+            ws.conditional_format(r0 + 2, 5, r1, 5, {"type": "formula",
+                                                     "criteria": f'=AND(cfgMeta<>"",ISNUMBER(F{r0 + 3}),F{r0 + 3}<cfgMeta)',
+                                                     "format": f["cf_fora"]})
+            ws.conditional_format(r0 + 2, 8, r1, 8, {"type": "cell", "criteria": ">", "value": 0, "format": f["cf_fora"]})
+            return r1
+        fim_p = tabela(3, "Desempenho por produto", "Produto", self.cP, 48, self.prod, 12)
+        tabela(fim_p + 2, "Desempenho por cliente (ordem: nº de embarques)", "Cliente", self.cC, 65, self.cli, 40)
+        # Matriz produto x parâmetro
+        ws.write(3, 13, "Resultados fora por produto e parâmetro (% dos avaliados)", f["h2"])
+        ws.set_row(4, 44)
+        ws.write(4, 13, "Produto", f["cab"])
+        nomes_p = [p[0] for p in self.params]
+        for j, p in enumerate(nomes_p):
+            self.formula(ws, xl_rowcol_to_cell(4, 14 + j),
+                         f'IFERROR(INDEX(SORTBY(tbParametros[Parâmetro],tbParametros[Ordem]),{j + 1}),"")', f["cab"], p)
+        for k in range(12):
+            r = 5 + k
+            nm = self.prod[k][0] if k < len(self.prod) else None
+            self.formula(ws, xl_rowcol_to_cell(r, 13), f'IF(Calc!$AW${k + 2}="","",Calc!$AW${k + 2})', f["rotulo"], nm or "")
+            for j, p in enumerate(nomes_p):
+                H = xl_rowcol_to_cell(4, 14 + j, row_abs=True)
+                v = ""
+                if nm:
+                    m = R["matriz"].get((nm, p))
+                    v = "–" if m is None else m
+                self.formula(ws, xl_rowcol_to_cell(r, 14 + j),
+                             f'IF($N{r + 1}="","",LET(v_m,selFato*(fEmbarque[Produto]=$N{r + 1})*(fEmbarque[Parâmetro]={H}),'
+                             f'v_a,SUM(v_m*((fEmbarque[Status]="Dentro")+(fEmbarque[Status]="Fora"))),'
+                             f'IF(v_a=0,"–",SUM(v_m*(fEmbarque[Status]="Fora"))/v_a)))', f["pct"], v)
+        ws.conditional_format(5, 14, 16, 13 + len(nomes_p), {"type": "2_color_scale", "min_type": "num", "min_value": 0,
+                                                            "max_type": "num", "max_value": 0.5,
+                                                            "min_color": "#FFFFFF", "max_color": LARANJA})
+        ws.write(17, 13, "– = sem resultados avaliados (sem especificação ou sem resultado).", f["txt_suave"])
+        # Maiores afastamentos relativos
+        ws.write(19, 13, "Maiores afastamentos do limite (relativo ao valor do limite)", f["h2"])
+        cab_t = ["Navio", "Data", "Cliente", "Produto", "Parâmetro", "Valor", "Unid.", "Limite", "Valor limite",
+                 "Afastamento", "Afast. relativo"]
+        ws.set_row(20, 32)
+        for j, t in enumerate(cab_t):
+            ws.write(20, 13 + j, t, f["cab"])
+        fm_t = [f["rotulo"], f["data"], None, None, None, f["num_dp"], None, None, f["num_dp"], f["afast"], f["pct_afast"]]
+        for k in range(10):
+            r = 21 + k
+            for j in range(11):
+                v = self.top_vals[k][j] if k < len(self.top_vals) else ""
+                self.formula(ws, xl_rowcol_to_cell(r, 13 + j),
+                             f'IFERROR(IF(INDEX(Calc!$CE$2#,1,1)="","",INDEX(Calc!$CE$2#,{k + 1},{j + 1})),"")', fm_t[j], v)
+        ws.write(31, 13, "Afastamento relativo = afastamento ÷ valor do limite; permite comparar parâmetros de unidades "
+                         "diferentes.", f["txt_suave"])
+        ws.set_landscape()
+        ws.set_paper(9)
+        ws.fit_to_pages(1, 0)
+        ws.repeat_rows(0, 1)
 
     # ---------------------------------------------------------- Estatísticas
     def aba_estatisticas(self):
@@ -967,7 +1178,7 @@ class Painel:
         ws.set_column("O:S", 16)
         ws.write("B1", "Estatísticas por parâmetro", f["h1"])
         self.formula(ws, "B2", '"Filtros do Painel: "&' + dtxt("dIni") + '&" a "&' + dtxt("dFim") +
-                     '&" | produto: "&fProduto&" | navios selecionados: "&kNavSel&" de "&kNavTot',
+                     '&" | produto: "&fProduto&" | cliente: "&fCliente&" | navios selecionados: "&kNavSel&" de "&kNavTot',
                      f["txt_suave"], "Filtros do Painel: " + fmt_data(min(d["Data"] for d in self.dEmb)) + " a "
                      + fmt_data(max(d["Data"] for d in self.dEmb)) + f" | produto: Todos | navios selecionados: "
                      f"{len({d['Navio'] for d in self.dEmb})} de {len({d['Navio'] for d in self.dEmb})}")
@@ -1098,18 +1309,20 @@ class Painel:
             ]),
             ("2. Como atualizar", [
                 "Clique em 'Atualizar dados' no Painel. Na primeira vez, a macro cria as consultas do Power Query "
-                "(código guardado na aba oculta M). Depois, atualiza as consultas, copia os resultados para as tabelas "
-                "do painel, registra a data e hora e mostra quantos arquivos foram lidos, com erro, duplicados e ignorados.",
+                "(código guardado na aba oculta M). Os arquivos são lidos uma única vez (consulta Carga); Log, fEmbarque "
+                "e dEmbarque são derivados dela. A macro registra a data e hora e mostra quantos arquivos foram lidos, "
+                "com erro, duplicados e ignorados. Com muitos arquivos, a atualização pode levar alguns minutos.",
                 "Faça isso a cada novo embarque e antes das reuniões de resultado. O painel só lê as planilhas: nada é "
                 "alterado na pasta do SharePoint.",
                 "A atualização exige o Excel para desktop. No Excel para a Web, os botões (VBA) e a atualização do Power "
                 "Query com SharePoint não funcionam; a consulta ao painel e os filtros funcionam.",
             ]),
             ("3. Como usar os filtros", [
-                "Data inicial e Data final (vazias = todo o histórico); Produto (lista); Navio (segmentação de seleção "
-                "múltipla: Ctrl+clique); Parâmetro: escolhe o parâmetro dos gráficos de série e de distribuição.",
-                "Todos os cartões, o resumo, os gráficos, a tabela de não conformes e a aba Estatísticas respondem aos "
-                "filtros. 'Limpar filtros' volta ao padrão.",
+                "Data inicial e Data final (vazias = todo o histórico); Produto e Cliente (listas); Navio (segmentação "
+                "de seleção múltipla: Ctrl+clique); Parâmetro: escolhe o parâmetro dos gráficos de série e de distribuição.",
+                "Cartões, resumo, gráficos, tabela de não conformes e as abas Gestão e Estatísticas respondem aos "
+                "filtros. 'Limpar filtros' volta ao padrão. Ao mudar só a segmentação de navios, clique em outro filtro "
+                "ou em 'Limpar filtros' para reajustar o tamanho dos gráficos.",
             ]),
             ("4. Como trocar a pasta dos arquivos", [
                 "Altere somente a aba Config: Origem = SharePoint, 'Endereço do site' (ex.: https://empresa.sharepoint.com/"
@@ -1117,8 +1330,12 @@ class Painel:
                 "'Atualizar dados'.",
                 "Para testar com arquivos no computador: Origem = Pasta local e informe a pasta. A pasta 'testes/"
                 "pasta_teste' tem planilhas fictícias com todos os casos de borda.",
+                "Subpastas: por padrão só os arquivos da própria pasta são lidos. Para incluir as subpastas (ex.: anos "
+                "anteriores), mude 'Ler também as subpastas' para Sim; a coluna Pasta do Log mostra a origem.",
             ]),
             ("5. O que fazer quando um arquivo aparece no Log", [
+                "OK com aviso também indica buscas de reserva: produto lido da aba Farol ou do nome do arquivo, data de "
+                "início ausente (usada a data de fim ou a do nome do arquivo). Confira se o valor está certo.",
                 "Erro: leia o motivo. 'Aba ... não encontrada' ou 'Cabeçalho ... não encontrado' = planilha fora do modelo; "
                 "corrija a planilha na origem ou ajuste a função de extração (item 8). 'Arquivo corrompido, aberto ou "
                 "ilegível' = feche o arquivo, verifique se abre no Excel e atualize de novo.",
@@ -1174,6 +1391,15 @@ class Painel:
              "Filtros do Painel (datas, produto, navios)"),
             ("Conformidade de embarques (%)", "Embarques Conforme ÷ embarques avaliados × 100", "dEmbarque",
              "Filtros do Painel"),
+            ("Conformidade por massa (%)", "Massa (t) dos embarques Conforme ÷ massa dos embarques avaliados × 100",
+             "dEmbarque (carga TMN do Farol)", "Filtros do Painel"),
+            ("Massa embarcada (kt)", "Soma da carga (TMN) dos embarques do filtro ÷ 1.000", "dEmbarque",
+             "Filtros do Painel"),
+            ("Por produto / por cliente (aba Gestão)", "Mesmos indicadores agrupados; parâmetro mais crítico = mais "
+             "resultados Fora no grupo", "dEmbarque, fEmbarque", "Filtros do Painel"),
+            ("Matriz produto × parâmetro", "Resultados Fora ÷ resultados avaliados (Dentro + Fora) do par", "fEmbarque",
+             "Filtros do Painel"),
+            ("Afastamento relativo", "Afastamento ÷ valor do limite violado", "fEmbarque", "Filtros do Painel"),
             ("Embarques não conformes", "Nº de embarques com ao menos um parâmetro Fora", "dEmbarque", "Filtros do Painel"),
             ("Resultados fora dos limites", "Nº de resultados (embarque × parâmetro) com status Fora", "fEmbarque",
              "Filtros do Painel"),
@@ -1217,11 +1443,14 @@ def consultas_m(n_log, n_fato, n_emb):
         {"nome": "fxCfg", "m": m("fxCfg"), "funcao": True},
         {"nome": "fxNum", "m": m("fxNum"), "funcao": True},
         {"nome": "fxData", "m": m("fxData"), "funcao": True},
+        {"nome": "fxDataNome", "m": m("fxDataNome"), "funcao": True},
         {"nome": "fxRotulo", "m": m("fxRotulo"), "funcao": True},
+        {"nome": "fxProduto", "m": m("fxProduto"), "funcao": True},
+        {"nome": "fxProdutoNome", "m": m("fxProdutoNome"), "funcao": True},
         {"nome": "tParametros", "m": m("tParametros")},
         {"nome": "fxExtrairEmbarque", "m": m("fxExtrairEmbarque"), "funcao": True},
         {"nome": "Arquivos", "m": m("Arquivos")},
-        {"nome": "Leitura", "m": m("Leitura")},
+        {"nome": "Carga", "m": m("Carga"), "tabela": "stg_Carga"},
         {"nome": "Log", "m": m("Log"), "tabela": "tbLog", "colunas": Painel.COLS_LOG, "linhas": n_log},
         {"nome": "fEmbarque", "m": m("fEmbarque"), "tabela": "fEmbarque", "colunas": Painel.COLS_FATO, "linhas": n_fato},
         {"nome": "dEmbarque", "m": m("dEmbarque"), "tabela": "dEmbarque", "colunas": Painel.COLS_EMB, "linhas": n_emb},
