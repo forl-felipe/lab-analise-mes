@@ -227,13 +227,21 @@ class Painel:
         if self.previa:
             self._valor(ws, row, col, primeiro, fmt0)
         else:
-            ws.write_dynamic_array_formula(rng, "=" + fx(f), fmt0, "" if primeiro is None else serial(primeiro))
+            # Grava a fórmula só na célula inicial (sem o intervalo já espalhado): o Excel espalha ao
+            # recalcular na abertura. Fórmulas gravadas já espalhadas impediam o VBA de carregar o
+            # módulo da aba ("Ocorreu um erro ao carregar ...").
+            ancora = xl_rowcol_to_cell(row, col)
+            ws.write_dynamic_array_formula(f"{ancora}:{ancora}", "=" + fx(f), fmt0,
+                                           "" if primeiro is None else serial(primeiro))
         for i, linha in enumerate(valores):
             for j, v in enumerate(linha):
                 if i == 0 and j == 0:
                     continue
                 fm = fmts[j] if fmts else None
-                self._valor(ws, row + i, col + j, v, fm)
+                if self.previa:
+                    self._valor(ws, row + i, col + j, v, fm)
+                elif fm is not None:
+                    ws.write_blank(row + i, col + j, None, fm)
 
     def nome(self, n, f):
         self.wb.define_name(n, "=" + fx(f))
