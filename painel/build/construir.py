@@ -1268,16 +1268,31 @@ class Painel:
                           and x["Status"] == "Sem resultado"]
                 pend.append([d["Embarque"], d["Produto"], d["StatusEmbarque"],
                              "Todos (embarque em andamento)" if d["StatusEmbarque"] == "Em andamento" else ", ".join(faltam)])
-        self.spill(ws, 25, 14,
-                   'LET(v_m,selEmb*((stEmb="Pendente")+(stEmb="Em andamento")),'
-                   'v_e,FILTER(HSTACK(dEmbarque[Embarque],dEmbarque[Produto],dEmbarque[StatusEmbarque],dEmbarque[IdEmbarque],'
-                   'dEmbarque[Data]),v_m=1),'
-                   'v_f,BYROW(INDEX(v_e,0,4),LAMBDA(v_x,TEXTJOIN(", ",TRUE,FILTER(fEmbarque[Parâmetro],'
-                   '(fEmbarque[IdEmbarque]=v_x)*(fEmbarque[Status]="Sem resultado"),"")))),'
-                   'v_s,IF(INDEX(v_e,0,3)="Em andamento","Todos (embarque em andamento)",v_f),'
-                   'IFERROR(SORTBY(HSTACK(CHOOSECOLS(v_e,1,2,3),v_s),INDEX(v_e,0,5),-1),'
-                   '"Nenhuma pendência no período selecionado."))',
-                   pend or [["Nenhuma pendência no período selecionado."]])
+        # Lista de pendências SEM LAMBDA/BYROW (essas funções impediam o VBA de carregar o módulo da aba):
+        # a lista de embarques se espalha na aba Calc (CQ) e os parâmetros faltantes são montados linha a linha.
+        wc = self.ws["Calc"]
+        wc.write(0, 93, "nPend")
+        wc.write(0, 94, "Pendências")
+        ids = {d["Embarque"]: d["IdEmbarque"] for d in self.dEmb}
+        self.spill(wc, 1, 94,
+                   'IFERROR(LET(v_m,selEmb*((stEmb="Pendente")+(stEmb="Em andamento")),'
+                   'v_e,FILTER(HSTACK(dEmbarque[Embarque],dEmbarque[Produto],dEmbarque[StatusEmbarque],'
+                   'dEmbarque[IdEmbarque]),v_m=1),SORTBY(v_e,FILTER(dEmbarque[Data],v_m=1),-1)),"")',
+                   [p[:3] + [ids[p[0]]] for p in pend] or [[""]])
+        self.wf(wc, 1, 93, '=IF(INDEX(CQ2#,1,1)="",0,ROWS(CQ2#))', None, len(pend))
+        for k in range(30):
+            r = 25 + k
+            linha = pend[k] if k < len(pend) else None
+            for j in range(3):
+                self.formula(ws, xl_rowcol_to_cell(r, 14 + j),
+                             f'IF({k + 1}>Calc!$CP$2,"",INDEX(Calc!$CQ$2#,{k + 1},{j + 1}))', None,
+                             linha[j] if linha else "")
+            self.formula(ws, xl_rowcol_to_cell(r, 17),
+                         f'IF({k + 1}>Calc!$CP$2,"",IF(INDEX(Calc!$CQ$2#,{k + 1},3)="Em andamento",'
+                         f'"Todos (embarque em andamento)",TEXTJOIN(", ",TRUE,FILTER(fEmbarque[Parâmetro],'
+                         f'(fEmbarque[IdEmbarque]=INDEX(Calc!$CQ$2#,{k + 1},4))*(fEmbarque[Status]="Sem resultado"),""))))',
+                         None, linha[3] if linha else "")
+
         ws.set_landscape()
         ws.set_paper(9)
         ws.fit_to_pages(1, 0)
