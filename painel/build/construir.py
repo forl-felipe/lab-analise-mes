@@ -553,8 +553,7 @@ class Painel:
             self.wf(ws, r, 9, fx(f"=LET(v_i,DATE(YEAR(dIni),MONTH(dIni),1),v_f,DATE(YEAR(dFim),MONTH(dFim),1),"
                                       f"v_s,MAX(v_i,EDATE(v_f,-11)),v_m,EDATE(v_s,{k}),IF(v_m<=v_f,v_m,NA()))"),
                              f["data"], serial(mv) if mv else "#N/A")
-            self.wf(ws, r, 10, f'=IF(ISNA(J{r + 1}),"",RIGHT("0"&MONTH(J{r + 1}),2)&"/"&YEAR(J{r + 1}))', None,
-                             mv.strftime("%m/%Y") if mv else "")
+            self.wf(ws, r, 10, self.rotulo_mes_formula(r + 1), None, self.rotulo_mes_valor(mv, mm))
             p_n = mm.get(mv) if mv else None
             self.formula(ws, f"L{r + 1}", f'IF(ISNA(J{r + 1}),NA(),SUM(selEmb*((stEmb="Conforme")+(stEmb="Não conforme"))'
                                          f'*(dEmbarque[Mês]=J{r + 1})))', None,
@@ -572,7 +571,7 @@ class Painel:
                  s["LIE"] if s["LIE"] is not None else "", s["LSE"] if s["LSE"] is not None else "",
                  s["Valor"] if s["Status"] == "Fora" else ""] for s in serie]
         self.spill(ws, 1, 15,
-                   'LET(v_m,selFato*(fEmbarque[Parâmetro]=fParametro)*(fEmbarque[Valor]<>""),v_d,fEmbarque[Data],'
+                   'LET(v_m,selFato*(fEmbarque[Parâmetro]=fParametro)*(fEmbarque[Valor]<>"")' + self.MASK_EXTRA + ',v_d,fEmbarque[Data],'
                    'v_l,fEmbarque[Navio]&" "&RIGHT("0"&DAY(v_d),2)&"/"&RIGHT("0"&MONTH(v_d),2),'
                    'v_lie,IF(fEmbarque[LIE]="",NA(),fEmbarque[LIE]),v_lse,IF(fEmbarque[LSE]="",NA(),fEmbarque[LSE]),'
                    'v_fo,IF(fEmbarque[Status]="Fora",fEmbarque[Valor],NA()),'
@@ -584,7 +583,7 @@ class Painel:
         v_all = [s["Valor"] for s in R["serie"] if s["Valor"] is not None]
         lie = serie[-1]["LIE"] if serie else None
         lse = serie[-1]["LSE"] if serie else None
-        mask = 'selFato*(fEmbarque[Parâmetro]=fParametro)*(fEmbarque[Valor]<>"")'
+        mask = '(selFato*(fEmbarque[Parâmetro]=fParametro)*(fEmbarque[Valor]<>"")' + self.MASK_EXTRA + ')'
         lo = min(v_all + [x for x in (lie, lse) if x is not None])
         hi = max(v_all + [x for x in (lie, lse) if x is not None])
         w = (hi - lo) / 10 if hi != lo else max(abs(lo), 1) * 0.01
@@ -639,6 +638,14 @@ class Painel:
                    'IFERROR(SORTBY(v_t,INDEX(v_t,0,2),-1,INDEX(v_t,0,1),1),""))',
                    self.nc_vals, [None, f["data"]] + [None] * 7)
         self.wf(ws, "AI2", '=IF(INDEX(AJ2#,1,1)="",0,ROWS(AJ2#))', None, len(nc))
+
+    MASK_EXTRA = ""
+
+    def rotulo_mes_formula(self, linha):
+        return f'=IF(ISNA(J{linha}),"",RIGHT("0"&MONTH(J{linha}),2)&"/"&YEAR(J{linha}))'
+
+    def rotulo_mes_valor(self, mv, mm):
+        return mv.strftime("%m/%Y") if mv else ""
 
     # ---------------------------------------------------------- Calc: blocos por produto e por cliente
     BLOCO_COLS = ["n", "aval", "conf", "pct", "massa", "massa_aval", "massa_conf", "pct_massa", "fora", "pend",
