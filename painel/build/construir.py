@@ -256,7 +256,7 @@ class Painel:
             self.ws[nome].hide()
         self.ws["Painel"].activate()
         self.ws["Painel"].set_first_sheet()
-        if not self.previa:
+        if not self.previa and self.saida.lower().endswith(".xlsm"):
             self.wb.set_vba_name("ThisWorkbook")
             for nome, cod in ABAS.items():
                 self.ws[nome].set_vba_name(cod)
@@ -1083,8 +1083,12 @@ class Painel:
         ws.write("B1", "Instruções de uso (guia de uma página)", f["h1"])
         r = 2
         blocos = [
-            ("1. Primeira utilização (uma vez por computador)", [
-                "Salve o arquivo em local confiável (definido pela TI) ou use a versão assinada; ao abrir, clique em "
+            ("1. Primeira utilização", [
+                "Instalar as macros (uma vez, no arquivo .xlsx entregue): Alt+F11 > Arquivo > Importar arquivo > "
+                "modPainel.bas. Clique duas vezes em EstaPastaDeTrabalho e cole o conteúdo de "
+                "Colar_em_EstaPastaDeTrabalho.txt; clique duas vezes na planilha Painel e cole Colar_na_Planilha_Painel.txt. "
+                "Feche o editor e use Arquivo > Salvar como > Pasta de Trabalho Habilitada para Macro (.xlsm).",
+                "Salve o .xlsm em local confiável (definido pela TI) ou assine o projeto; ao abrir, clique em "
                 "Habilitar Conteúdo para permitir as macros.",
                 "Dados > Obter Dados > Opções de Consulta > Pasta de Trabalho Atual > Privacidade: marque 'Ignorar os "
                 "níveis de privacidade'. Isso evita o erro 'Formula.Firewall' (o painel combina a aba Config com o "
@@ -1224,17 +1228,34 @@ def consultas_m(n_log, n_fato, n_emb):
     ]
 
 
+def exportar_vba(pasta):
+    """Arquivos para importar/colar no Editor do VBA (ANSI/cp1252 e CRLF, como o VBA espera)."""
+    os.makedirs(pasta, exist_ok=True)
+
+    def grava(nome, texto):
+        texto = texto.replace("\r\n", "\n").replace("\n", "\r\n")
+        with open(os.path.join(pasta, nome), "wb") as f:
+            f.write(texto.encode("cp1252"))
+    grava("modPainel.bas", open(os.path.join(RAIZ, "vba", "modPainel.bas"), encoding="utf-8").read())
+    grava("Colar_em_EstaPastaDeTrabalho.txt", open(os.path.join(RAIZ, "vba", "ThisWorkbook.cls"), encoding="utf-8").read())
+    grava("Colar_na_Planilha_Painel.txt", CODIGO_PAINEL)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", required=True)
     ap.add_argument("--site")
     ap.add_argument("--pasta")
     ap.add_argument("--previa")
+    ap.add_argument("--vba-dir", help="pasta onde gravar os arquivos de VBA para importar")
     ap.add_argument("--pasta-teste", default=os.path.join(RAIZ, "testes", "pasta_teste"))
     a = ap.parse_args()
     p = Painel(a.saida, a.site, a.pasta)
     p.construir(a.pasta_teste)
     print("gerado:", a.saida)
+    if a.vba_dir:
+        exportar_vba(a.vba_dir)
+        print("VBA para importar:", a.vba_dir)
     if a.previa:
         q = Painel(a.previa, a.site, a.pasta, previa=True)
         q.construir(a.pasta_teste)

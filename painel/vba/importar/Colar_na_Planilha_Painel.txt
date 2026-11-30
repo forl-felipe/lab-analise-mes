@@ -1,0 +1,7 @@
+' Quando um filtro do Painel muda (datas, produto ou parâmetro), ajusta o tamanho das séries dos gráficos.
+' (Worksheet_Change só dispara por ação do usuário, nunca durante a abertura do arquivo.)
+Option Explicit
+
+Private Sub Worksheet_Change(ByVal Target As Range)
+    If Not Intersect(Target, Me.Range("I5:Z5")) Is Nothing Then AjustarGraficos
+End Sub

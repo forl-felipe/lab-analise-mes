@@ -6,9 +6,9 @@ Painel gerencial que lê todas as planilhas de embarque de uma pasta do SharePoi
 
 | Caminho | O que é |
 |---|---|
-| `Painel_Qualidade_Embarques.xlsm` | Pasta de trabalho pronta. Abas: Painel, Estatísticas, Log, Instruções e Config; ocultas: Dados, DadosEmb, Calc, M (código das consultas, instalado pela macro) e Carga (área de carga do Power Query). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
+| `Painel_Qualidade_Embarques.xlsx` | Pasta de trabalho pronta, sem macros: importe `vba/importar/modPainel.bas`, cole os dois .txt (EstaPastaDeTrabalho e planilha Painel) e salve como `.xlsm` (passo 1 da aba Instruções). Abas: Painel, Estatísticas, Log, Instruções e Config; ocultas: Dados, DadosEmb, Calc, M (código das consultas, instalado pela macro) e Carga (área de carga do Power Query). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
 | `m/*.m` | Consultas do Power Query, uma por arquivo. A extração de uma planilha fica em `fxExtrairEmbarque.m`. |
-| `vba/` | Módulo `modPainel.bas` e `ThisWorkbook.cls`. |
+| `vba/` | Fontes `modPainel.bas` e `ThisWorkbook.cls`; `vba/importar/` tem as versões prontas para importar/colar no Editor do VBA (ANSI). |
 | `docs/Codigo_M_e_VBA.txt` | Todo o código M e VBA em um único arquivo texto. |
 | `docs/Relatorio_Verificacao.md` | Contagens, casos de borda, conferência manual de um embarque e valores esperados (calculados por caminho independente). |
 | `docs/Nota_Implantacao_TI.md` | Macros, conexão com o SharePoint, permissões e armazenamento. |
@@ -27,7 +27,7 @@ cd painel/build && npm install
 ```
 
 ```bash
-cd painel/build && python3 construir.py --saida ../Painel_Qualidade_Embarques.xlsm
+cd painel/build && python3 construir.py --saida ../Painel_Qualidade_Embarques.xlsx --vba-dir ../vba/importar
 ```
 
 ```bash
