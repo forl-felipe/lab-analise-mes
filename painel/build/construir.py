@@ -28,6 +28,9 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 ABAS = {"Painel": "shPainel", "Estatísticas": "shEstatisticas", "Log": "shLog", "Instruções": "shInstrucoes",
         "Config": "shConfig", "Dados": "shDados", "DadosEmb": "shDadosEmb", "Calc": "shCalc", "M": "shM",
         "Carga": "shCarga"}
+# Módulo de aba sem código: o VBA não carrega módulos de documento só com atributos quando o
+# arquivo não traz o cache compilado ("Ocorreu um erro ao carregar ..."). Por isso todos têm Option Explicit.
+CODIGO_ABA = "Option Explicit\n"
 CODIGO_PAINEL = (
     "' Quando um filtro do Painel muda (datas, produto ou parâmetro), ajusta o tamanho das séries dos gráficos.\n"
     "' (Worksheet_Change só dispara por ação do usuário, nunca durante a abertura do arquivo.)\n"
@@ -262,7 +265,7 @@ class Painel:
                 vba,
                 {"modPainel": open(os.path.join(RAIZ, "vba", "modPainel.bas"), encoding="utf-8").read()},
                 open(os.path.join(RAIZ, "vba", "ThisWorkbook.cls"), encoding="utf-8").read(),
-                {cod: (CODIGO_PAINEL if cod == "shPainel" else "") for cod in ABAS.values()},
+                {cod: (CODIGO_PAINEL if cod == "shPainel" else CODIGO_ABA) for cod in ABAS.values()},
                 os.path.join(AQUI, "cfb_write.js"))
             self.wb.add_vba_project(vba)
         self.wb.close()
