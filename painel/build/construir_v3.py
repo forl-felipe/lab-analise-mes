@@ -804,6 +804,7 @@ class Sistema(base.Painel):
             val = (self._dt(d["Data"]) if campo == "Data" else d[campo]) if d else ""
             self.cel(ws, 7, a, b, formula=dd(campo), cache=val, bold=True, font_size=11, num_format=nf or "General",
                      align="left")
+        self.formula(ws, "BA1", "kFichaId", self.S(bg_color=FUNDO, font_color=FUNDO), d["IdEmbarque"] if d else "")
         # tabela de resultados
         self.caixa(ws, 10, 1, 23, 34)
         self.titulo_painel(ws, 10, 1, 34, "Resultados × limites de especificação")
@@ -880,8 +881,10 @@ class Sistema(base.Painel):
                      num_format="dd/mm/yyyy", font_color=TEXTO_SUAVE, **ln)
             self.cel(ws, r, 45, 47, formula=cond + f'INDEX(Calc!$EL$2#,{k + 1},3))', cache=u["StatusEmbarque"] if u else "",
                      align="center", bold=True, font_size=8, bottom=1, bottom_color=LINHA)
+            # (formatação condicional não aceita listas despejadas nem referências de tabela:
+            #  compara a 4ª coluna da lista na aba Calc com o Id guardado em BA1 desta tela)
             ws.conditional_format(r, 37, r, 37, {"type": "formula",
-                                                 "criteria": f'=INDEX(Calc!$EL$2#,{k + 1},4)=kFichaId',
+                                                 "criteria": f'=Calc!$EO${k + 2}=$BA$1',
                                                  "format": self.S(bold=True, font_color=AZUL_TITULO)})
         for txt, bg, fg in [("Não conforme", LARANJA_BG, LARANJA_TXT), ("Conforme", AZUL_CLARO_BG, AZUL_TITULO),
                             ("Pendente", AMARELO_BG, AMARELO_TXT), ("Em andamento", AMARELO_BG, AMARELO_TXT)]:
@@ -1022,7 +1025,7 @@ class Sistema(base.Painel):
                                             f'INDEX(v_a,XMATCH(MAX(ABS(v_a)),ABS(v_a)))))',
                      cache=e["maior_afast"] if e["fora"] else "", align="right", num_format="+#,##0.0##;-#,##0.0##",
                      font_color=LARANJA, bold=True, **{k_: v_ for k_, v_ in ln.items()})
-            ws.conditional_format(r, 33, r, 33, {"type": "formula", "criteria": f"={fm}>0",
+            ws.conditional_format(r, 33, r, 33, {"type": "formula", "criteria": f'=LEFT($AH{r + 1},1)<>"0"',
                                                  "format": self.S(font_color=LARANJA, bold=True)})
             for c in range(2, 48):
                 pass
