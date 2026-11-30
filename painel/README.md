@@ -6,14 +6,14 @@ Painel gerencial que lê todas as planilhas de embarque de uma pasta do SharePoi
 
 | Caminho | O que é |
 |---|---|
-| `Painel_Qualidade_Embarques.xlsm` | Pasta de trabalho pronta. Abas: Painel, Estatísticas, Log, Instruções, Config, Dados (oculta) e Calc (oculta). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
+| `Painel_Qualidade_Embarques.xlsm` | Pasta de trabalho pronta. Abas: Painel, Estatísticas, Log, Instruções e Config; ocultas: Dados, DadosEmb, Calc, M (código das consultas, instalado pela macro) e Carga (área de carga do Power Query). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
 | `m/*.m` | Consultas do Power Query, uma por arquivo. A extração de uma planilha fica em `fxExtrairEmbarque.m`. |
 | `vba/` | Módulo `modPainel.bas` e `ThisWorkbook.cls`. |
 | `docs/Codigo_M_e_VBA.txt` | Todo o código M e VBA em um único arquivo texto. |
 | `docs/Relatorio_Verificacao.md` | Contagens, casos de borda, conferência manual de um embarque e valores esperados (calculados por caminho independente). |
 | `docs/Nota_Implantacao_TI.md` | Macros, conexão com o SharePoint, permissões e armazenamento. |
 | `testes/gerar_pasta_teste.py` e `testes/pasta_teste/` | Planilhas fictícias nos dois modelos (antigo e novo), com os casos de borda. |
-| `build/` | Scripts que geram o `.xlsm` (`construir.py`), a referência independente (`referencia.py`), o gerador do projeto VBA (`vba_bin.py`) e a inclusão do Power Query (`powerquery.py`). |
+| `build/` | Scripts que geram o `.xlsm` (`construir.py`), a referência independente (`referencia.py`) e o gerador do projeto VBA (`vba_bin.py`). |
 
 ## Estrutura lida de cada planilha de embarque
 

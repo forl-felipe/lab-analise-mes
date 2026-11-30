@@ -21,11 +21,16 @@ import zipfile
 import xlsxwriter
 from xlsxwriter.utility import xl_rowcol_to_cell, xl_col_to_name, xl_cell_to_rowcol
 
-import powerquery
 import referencia as ref
 from vba_bin import build_vba_project
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+ABAS = {"Painel": "shPainel", "Estatísticas": "shEstatisticas", "Log": "shLog", "Instruções": "shInstrucoes",
+        "Config": "shConfig", "Dados": "shDados", "DadosEmb": "shDadosEmb", "Calc": "shCalc", "M": "shM",
+        "Carga": "shCarga"}
+CODIGO_PAINEL = (
+    "' Ao recalcular o Painel (filtros, segmentação ou dados novos), ajusta o tamanho das séries dos gráficos.\n"
+    "Option Explicit\n\nPrivate Sub Worksheet_Calculate()\n    AjustarGraficos\nEnd Sub\n")
 RAIZ = os.path.dirname(AQUI)
 
 # ------------------------------------------------------------------ paleta (kit visual Samarco)
@@ -56,6 +61,8 @@ def fx(f):
     for n in _FX:
         f = re.sub(r"(?<![\w.])" + re.escape(n) + r"\(", "_xlfn." + n + "(", f)
     f = re.sub(r"(?<![\w.\[])(v_\w+)", r"_xlpm.\1", f)
+    # Referência de despejo A1# é gravada no arquivo como _xlfn.ANCHORARRAY(A1)
+    f = re.sub(r"((?:[A-Za-z_][\w.]*!)?\$?[A-Z]{1,3}\$?\d+)#", r"_xlfn.ANCHORARRAY(\1)", f)
     return f
 
 
@@ -186,7 +193,7 @@ class Painel:
         if self.previa:
             self._valor(ws, row, col, val, fmt)
         else:
-            ws.write_formula(row, col, form, fmt, serial(val))
+            ws.write_formula(row, col, fx(form), fmt, serial(val))
 
     def formula(self, ws, cel, f, fmt=None, valor=None):
         """Grava fórmula de matriz dinâmica (sem interseção implícita) com valor de referência."""
@@ -229,7 +236,7 @@ class Painel:
     def construir(self, pasta_teste):
         self.carregar_referencia(pasta_teste)
         self.ws = {}
-        for nome in ["Painel", "Estatísticas", "Log", "Instruções", "Config", "Dados", "Calc"]:
+        for nome in ABAS:
             self.ws[nome] = self.wb.add_worksheet(nome)
         self.aba_config()
         self.aba_dados()
@@ -239,21 +246,21 @@ class Painel:
         self.aba_painel()
         self.aba_estatisticas()
         self.aba_instrucoes()
-        self.ws["Dados"].hide()
-        self.ws["Calc"].hide()
+        self.aba_m()
+        for nome in ["Dados", "DadosEmb", "Calc", "M", "Carga"]:
+            self.ws[nome].hide()
         self.ws["Painel"].activate()
         self.ws["Painel"].set_first_sheet()
         if not self.previa:
             self.wb.set_vba_name("ThisWorkbook")
-            for nome, cod in zip(["Painel", "Estatísticas", "Log", "Instruções", "Config", "Dados", "Calc"],
-                                 ["shPainel", "shEstatisticas", "shLog", "shInstrucoes", "shConfig", "shDados", "shCalc"]):
+            for nome, cod in ABAS.items():
                 self.ws[nome].set_vba_name(cod)
             vba = os.path.join(tempfile.mkdtemp(), "vbaProject.bin")
             build_vba_project(
                 vba,
                 {"modPainel": open(os.path.join(RAIZ, "vba", "modPainel.bas"), encoding="utf-8").read()},
                 open(os.path.join(RAIZ, "vba", "ThisWorkbook.cls"), encoding="utf-8").read(),
-                ["shPainel", "shEstatisticas", "shLog", "shInstrucoes", "shConfig", "shDados", "shCalc"],
+                {cod: (CODIGO_PAINEL if cod == "shPainel" else "") for cod in ABAS.values()},
                 os.path.join(AQUI, "cfb_write.js"))
             self.wb.add_vba_project(vba)
         self.wb.close()
@@ -353,10 +360,24 @@ class Painel:
                 self._dt(d["Data"]), self._dt(d["Mes"]), d["Massa"], d["Avaliados"], d["Fora"], d["SemResultado"],
                 d["StatusEmbarque"]] for d in self.dEmb]
         c0 = len(self.COLS_FATO) + 1
-        ws.add_table(0, c0, len(emb), c0 + len(self.COLS_EMB) - 1, {
+        ws.set_column(0, len(self.COLS_FATO), 14)
+        we = self.ws["DadosEmb"]
+        we.add_table(0, 0, len(emb), len(self.COLS_EMB) - 1, {
             "name": "dEmbarque", "style": "Table Style Light 9",
             "columns": [{"header": c, "format": fmts.get(c)} for c in self.COLS_EMB], "data": emb})
-        ws.set_column(0, c0 + len(self.COLS_EMB), 14)
+        we.set_column(0, len(self.COLS_EMB), 14)
+        self.ws["Carga"].write("A1", "Área de carga do Power Query (preenchida pela macro Atualizar dados). Não edite.")
+
+    # ---------------------------------------------------------- M (código das consultas, instalado pela macro)
+    def aba_m(self):
+        ws, f = self.ws["M"], self.f
+        ws.set_column("A:A", 8)
+        ws.set_column("B:B", 22)
+        ws.set_column("C:C", 120)
+        dados = [[i + 1, q["nome"], q["m"].strip().replace("\r\n", "\n")] for i, q in enumerate(consultas_m(0, 0, 0))]
+        ws.add_table(0, 0, len(dados), 2, {
+            "name": "tbConsultasM", "style": "Table Style Light 9",
+            "columns": [{"header": "Ordem"}, {"header": "Consulta"}, {"header": "Código M"}], "data": dados})
 
     # ---------------------------------------------------------- Log
     def aba_log(self):
@@ -478,7 +499,7 @@ class Painel:
         prods = ["Todos"] + sorted({d["Produto"] for d in self.dEmb})
         self.spill(ws, 1, 7, 'VSTACK("Todos",SORT(UNIQUE(FILTER(dEmbarque[Produto],dEmbarque[Produto]<>""))))',
                    [[p] for p in prods])
-        self.wb.define_name("lstProdutos", "=Calc!$H$2#")
+        self.wb.define_name("lstProdutos", "=" + fx("Calc!$H$2#"))
         # --- conformidade mensal (até 12 meses dentro do período)
         meses = R["mensal"]
         ini = min(d["Data"] for d in self.dEmb).replace(day=1)
@@ -582,19 +603,6 @@ class Painel:
                    'IFERROR(SORTBY(v_t,INDEX(v_t,0,2),-1,INDEX(v_t,0,1),1),""))',
                    self.nc_vals, [None, f["data"]] + [None] * 7)
         self.wf(ws, "AI2", '=IF(INDEX(AJ2#,1,1)="",0,ROWS(AJ2#))', None, len(nc))
-        # --- nomes dinâmicos dos gráficos (escopo da aba Calc)
-        dyn = {
-            "chtMesCat": "OFFSET(Calc!$K$2,0,0,MAX(1,Calc!$O$2),1)",
-            "chtMesVal": "OFFSET(Calc!$M$2,0,0,MAX(1,Calc!$O$2),1)",
-            "chtMesMeta": "OFFSET(Calc!$N$2,0,0,MAX(1,Calc!$O$2),1)",
-            "chtSerCat": "OFFSET(Calc!$Q$2,0,0,MAX(1,Calc!$V$2),1)",
-            "chtSerVal": "OFFSET(Calc!$R$2,0,0,MAX(1,Calc!$V$2),1)",
-            "chtSerLIE": "OFFSET(Calc!$S$2,0,0,MAX(1,Calc!$V$2),1)",
-            "chtSerLSE": "OFFSET(Calc!$T$2,0,0,MAX(1,Calc!$V$2),1)",
-            "chtSerFora": "OFFSET(Calc!$U$2,0,0,MAX(1,Calc!$V$2),1)",
-        }
-        for k, v in dyn.items():
-            self.wb.define_name("Calc!" + k, "=" + v)
 
     # ---------------------------------------------------------- Painel
     LARG = {"A": 1.5, "BE": 9.0, "F": 1.5, "G": 7.6, "AE": 1.5}
@@ -855,7 +863,7 @@ class Painel:
         tit = lambda t: {"name": t, "name_font": {"name": FONTE, "size": 9, "bold": True, "color": AZUL_TITULO}}
         prev = self.previa
         # 1) Pareto
-        ch = wb.add_chart({"type": "column"})
+        ch = wb.add_chart({"type": "column", "name": "grfPareto"})
         ch.add_series({"name": "Resultados fora", "categories": self._fixo("A", self.n_param),
                        "values": self._fixo("B", self.n_param), "fill": {"color": LARANJA}, "gap": 60,
                        "data_labels": {"value": True, "font": fonte}})
@@ -876,15 +884,15 @@ class Painel:
         ws.insert_chart("S12", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
         # 2) Evolução mensal
         n = self.n_meses
-        cat_m = self._fixo("K", n) if prev else "=Calc!chtMesCat"
-        ch = wb.add_chart({"type": "column"})
+        cat_m = self._fixo("K", n)
+        ch = wb.add_chart({"type": "column", "name": "grfMensal"})
         ch.add_series({"name": "Conformidade (%)", "categories": cat_m,
-                       "values": self._fixo("M", n) if prev else "=Calc!chtMesVal",
+                       "values": self._fixo("M", n),
                        "fill": {"color": AZUL}, "gap": 80,
                        "data_labels": {"value": True, "num_format": "0%", "font": fonte}})
         lm = wb.add_chart({"type": "line"})
         lm.add_series({"name": "Meta", "categories": cat_m,
-                       "values": self._fixo("N", n) if prev else "=Calc!chtMesMeta",
+                       "values": self._fixo("N", n),
                        "line": {"color": AMARELO, "width": 2, "dash_type": "dash"}})
         ch.combine(lm)
         ch.set_title(tit("Conformidade de embarques por mês"))
@@ -897,20 +905,20 @@ class Painel:
         ws.insert_chart("G25", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
         # 3) Resultados por navio em ordem cronológica com LIE e LSE
         n = len(self.serie)
-        cat_s = self._fixo("Q", n) if prev else "=Calc!chtSerCat"
-        ch = wb.add_chart({"type": "line"})
+        cat_s = self._fixo("Q", n)
+        ch = wb.add_chart({"type": "line", "name": "grfSerie"})
         ch.add_series({"name": "Resultado", "categories": cat_s,
-                       "values": self._fixo("R", n) if prev else "=Calc!chtSerVal",
+                       "values": self._fixo("R", n),
                        "line": {"color": AZUL_CINZA, "width": 1.75},
                        "marker": {"type": "circle", "size": 5, "fill": {"color": AZUL}, "border": {"color": AZUL}}})
         ch.add_series({"name": "LIE (especificação)", "categories": cat_s,
-                       "values": self._fixo("S", n) if prev else "=Calc!chtSerLIE",
+                       "values": self._fixo("S", n),
                        "line": {"color": AZUL, "width": 1.25, "dash_type": "dash"}})
         ch.add_series({"name": "LSE (especificação)", "categories": cat_s,
-                       "values": self._fixo("T", n) if prev else "=Calc!chtSerLSE",
+                       "values": self._fixo("T", n),
                        "line": {"color": AZUL, "width": 1.25, "dash_type": "long_dash"}})
         ch.add_series({"name": "Fora", "categories": cat_s,
-                       "values": self._fixo("U", n) if prev else "=Calc!chtSerFora",
+                       "values": self._fixo("U", n),
                        "line": {"none": True},
                        "marker": {"type": "circle", "size": 7, "fill": {"color": LARANJA}, "border": {"color": LARANJA}}})
         ch.show_na_as_empty_cell()
@@ -923,7 +931,7 @@ class Painel:
         ch.set_size({"width": 8 * 58 - 8, "height": 14 * 20 - 4})
         ws.insert_chart("O25", ch, {"x_offset": 4, "y_offset": 2, "object_position": 3})
         # 4) Histograma com limites marcados
-        ch = wb.add_chart({"type": "scatter"})
+        ch = wb.add_chart({"type": "scatter", "name": "grfHist"})
         ch.add_series({"name": "Frequência", "categories": "=Calc!$AB$2:$AB$11", "values": "=Calc!$AC$2:$AC$11",
                        "marker": {"type": "none"},
                        "y_error_bars": {"type": "percentage", "value": 100, "direction": "minus", "end_style": 0,
@@ -1080,8 +1088,9 @@ class Painel:
                 "conta da empresa e selecione o nível do site (endereço da aba Config).",
             ]),
             ("2. Como atualizar", [
-                "Clique em 'Atualizar dados' no Painel. A macro atualiza as consultas, registra a data e hora e mostra "
-                "quantos arquivos foram lidos, com erro, duplicados e ignorados.",
+                "Clique em 'Atualizar dados' no Painel. Na primeira vez, a macro cria as consultas do Power Query "
+                "(código guardado na aba oculta M). Depois, atualiza as consultas, copia os resultados para as tabelas "
+                "do painel, registra a data e hora e mostra quantos arquivos foram lidos, com erro, duplicados e ignorados.",
                 "Faça isso a cada novo embarque e antes das reuniões de resultado. O painel só lê as planilhas: nada é "
                 "alterado na pasta do SharePoint.",
                 "A atualização exige o Excel para desktop. No Excel para a Web, os botões (VBA) e a atualização do Power "
@@ -1132,7 +1141,8 @@ class Painel:
             ("8. Manutenção", [
                 "Responsável e substituto: aba Config (PENDENTE até a definição).",
                 "Se o modelo da planilha de embarque mudar, ajuste somente a consulta fxExtrairEmbarque (Dados > Consultas "
-                "e Conexões) e registre data e mudança na tabela de histórico da aba Config. Parâmetros novos ou "
+                "e Conexões > Editar) e registre data e mudança na tabela de histórico da aba Config. A macro só cria "
+                "consultas que não existem; ajustes feitos no Editor do Power Query são mantidos. Parâmetros novos ou "
                 "rótulos diferentes: apenas a tabela tbParametros.",
                 "O código das consultas e das macros também está no arquivo Codigo_M_e_VBA.txt.",
             ]),
@@ -1185,30 +1195,8 @@ class Painel:
 
     # ---------------------------------------------------------- pós-processamento do pacote
     def pos_processar(self):
-        with zipfile.ZipFile(self.saida) as z:
-            arquivos = {n: z.read(n) for n in z.namelist()}
-        # Categorias de gráficos ligadas a nomes: referência de texto (strRef)
-        for n in list(arquivos):
-            if n.startswith("xl/charts/chart"):
-                x = arquivos[n].decode()
-                x = re.sub(r"<c:cat><c:numRef><c:f>(Calc!cht\w+)</c:f><c:numCache>.*?</c:numCache></c:numRef></c:cat>",
-                           r"<c:cat><c:strRef><c:f>\1</c:f></c:strRef></c:cat>", x)
-                x = re.sub(r"<c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"1\"/></c:numCache>", "", x)
-                arquivos[n] = x.encode()
-        # Botões de macro não aparecem na impressão/PDF
-        for n in list(arquivos):
-            if n.startswith("xl/drawings/vmlDrawing"):
-                x = arquivos[n].decode()
-                if "<x:PrintObject>" not in x:
-                    x = x.replace("<x:ClientData ObjectType=\"Button\">",
-                                  "<x:ClientData ObjectType=\"Button\"><x:PrintObject>False</x:PrintObject>")
-                arquivos[n] = x.encode()
-        with zipfile.ZipFile(self.saida, "w", zipfile.ZIP_DEFLATED) as z:
-            for n, b in arquivos.items():
-                z.writestr(n, b)
-        if not self.previa:
-            powerquery.carregar_bindings(os.path.join(AQUI, "pq_bindings.b64"))
-            powerquery.injetar(self.saida, consultas_m(len(self.log), len(self.fEmb), len(self.dEmb)))
+        """Nada a pós-processar: o arquivo sai exatamente como o XlsxWriter grava."""
+        return
 
 
 def consultas_m(n_log, n_fato, n_emb):

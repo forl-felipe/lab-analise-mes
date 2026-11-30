@@ -153,13 +153,13 @@ DOC_ATTRS = (
 
 def build_vba_project(out_path, std_modules, workbook_code, sheet_codenames, cfb_script):
     """std_modules: {nome: código com 'Attribute VB_Name'}; workbook_code: código do ThisWorkbook;
-    sheet_codenames: lista de codinomes das planilhas (módulos de documento vazios)."""
+    sheet_codenames: {codinome da planilha: código do módulo da planilha ('' = vazio)}."""
     modules = [{"name": "ThisWorkbook", "type": "doc",
                 "code": DOC_ATTRS.format(name="ThisWorkbook", clsid="00020819-0000-0000-C000-000000000046")
                 + workbook_code}]
-    for s in sheet_codenames:
+    for s, cod in sheet_codenames.items():
         modules.append({"name": s, "type": "doc",
-                        "code": DOC_ATTRS.format(name=s, clsid="00020820-0000-0000-C000-000000000046")})
+                        "code": DOC_ATTRS.format(name=s, clsid="00020820-0000-0000-C000-000000000046") + cod})
     for name, code in std_modules.items():
         modules.append({"name": name, "type": "std", "code": code})
     for m in modules:

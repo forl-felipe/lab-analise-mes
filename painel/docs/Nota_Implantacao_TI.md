@@ -5,7 +5,11 @@
 
 ## 1. Macros (VBA)
 
-- O arquivo tem um módulo (`modPainel`) e o evento `Workbook_Open`. As macros só atualizam as consultas do próprio arquivo, criam uma segmentação de dados e exportam PDF. Elas não gravam nada na pasta do SharePoint e não acessam rede por conta própria.
+- O arquivo tem um módulo (`modPainel`), o evento `Workbook_Open` e o evento `Worksheet_Calculate` da aba Painel. As macros:
+  - criam as consultas do Power Query na primeira atualização (`ThisWorkbook.Queries.Add`), com o código M guardado na aba oculta M;
+  - atualizam essas consultas e copiam os resultados para as tabelas do painel;
+  - criam uma segmentação de dados, ajustam os gráficos e exportam PDF.
+- Elas não gravam nada na pasta do SharePoint e não acessam rede por conta própria: o acesso é feito pelo Power Query.
 - **Opção recomendada:** assinar o projeto VBA com o certificado de assinatura de código da empresa (Ferramentas > Assinatura Digital, no Editor do VBA) e distribuir como editor confiável.
 - **Alternativa:** publicar o arquivo em um **local confiável** definido por política (Central de Confiabilidade > Locais Confiáveis). Arquivos baixados da internet ou do e-mail recebem a "Marca da Web" e têm macros bloqueadas. Nesse caso, desbloquear em Propriedades > Desbloquear ou distribuir pelo local confiável.
 - O código-fonte está em `docs/Codigo_M_e_VBA.txt` para revisão.
@@ -36,5 +40,6 @@
 
 ## 5. Observações técnicas
 
-- O arquivo foi gerado por script (`painel/build/construir.py`). As consultas e os módulos foram validados quanto à sintaxe (analisador oficial de M da Microsoft e oletools para o VBA), mas **a primeira abertura e atualização no Excel desktop precisam ser conferidas** com o roteiro de `docs/Relatorio_Verificacao.md`.
+- O arquivo foi gerado por script (`painel/build/construir.py`). As consultas e os módulos foram validados quanto à sintaxe (analisador oficial de M da Microsoft, tokenizador de fórmulas e oletools para o VBA), mas **a primeira abertura e atualização no Excel desktop precisam ser conferidas** com o roteiro de `docs/Relatorio_Verificacao.md`.
+- As consultas são criadas pela macro, e não gravadas prontas dentro do arquivo, para evitar que o Excel "repare" o arquivo ao abrir. Os resultados passam por uma aba oculta de carga (Carga) e são copiados para tabelas fixas (tbLog, fEmbarque, dEmbarque), das quais dependem as fórmulas.
 - O projeto VBA é gravado sem cache compilado; o Excel compila o código na primeira abertura. Se a assinatura digital for aplicada, faça isso depois dessa primeira abertura e salve.

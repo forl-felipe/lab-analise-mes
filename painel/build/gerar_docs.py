@@ -31,10 +31,11 @@ def num(x):
 def codigo_txt():
     linhas = ["PAINEL DE QUALIDADE DOS EMBARQUES - CÓDIGO DAS CONSULTAS (POWER QUERY, LINGUAGEM M) E DAS MACROS (VBA)",
               "=" * 100, "",
-              "Ordem das consultas no arquivo. As três últimas carregam tabelas (tbLog na aba Log; fEmbarque e",
-              "dEmbarque na aba Dados, oculta). As demais são somente conexão.", ""]
+              "Ordem das consultas (criadas pela macro a partir da aba oculta M). As três últimas são carregadas na",
+              "aba oculta Carga e copiadas pela macro para tbLog (aba Log), fEmbarque (Dados) e dEmbarque (DadosEmb).",
+              "As demais são somente conexão.", ""]
     for q in consultas_m(0, 0, 0):
-        destino = f"carrega a tabela {q['tabela']}" if q.get("tabela") else "somente conexão"
+        destino = f"resultado copiado para a tabela {q['tabela']}" if q.get("tabela") else "somente conexão"
         linhas += ["-" * 100, f"CONSULTA: {q['nome']}  ({destino})", "-" * 100, q["m"].strip(), ""]
     for nome in ["modPainel.bas", "ThisWorkbook.cls"]:
         cod = open(os.path.join(RAIZ, "vba", nome), encoding="utf-8").read()
