@@ -1,0 +1,39 @@
+# Painel de Qualidade dos Embarques (Excel + Power Query + VBA)
+
+Painel gerencial que lê todas as planilhas de embarque de uma pasta do SharePoint, consolida os resultados e classifica cada navio e parâmetro como dentro ou fora dos limites de especificação da própria planilha.
+
+## Conteúdo
+
+| Caminho | O que é |
+|---|---|
+| `Painel_Qualidade_Embarques.xlsm` | Pasta de trabalho pronta. Abas: Painel, Estatísticas, Log, Instruções, Config, Dados (oculta) e Calc (oculta). Vem com dados **fictícios** e origem "Pasta local", sem endereço de SharePoint. |
+| `m/*.m` | Consultas do Power Query, uma por arquivo. A extração de uma planilha fica em `fxExtrairEmbarque.m`. |
+| `vba/` | Módulo `modPainel.bas` e `ThisWorkbook.cls`. |
+| `docs/Codigo_M_e_VBA.txt` | Todo o código M e VBA em um único arquivo texto. |
+| `docs/Relatorio_Verificacao.md` | Contagens, casos de borda, conferência manual de um embarque e valores esperados (calculados por caminho independente). |
+| `docs/Nota_Implantacao_TI.md` | Macros, conexão com o SharePoint, permissões e armazenamento. |
+| `testes/gerar_pasta_teste.py` e `testes/pasta_teste/` | Planilhas fictícias nos dois modelos (antigo e novo), com os casos de borda. |
+| `build/` | Scripts que geram o `.xlsm` (`construir.py`), a referência independente (`referencia.py`), o gerador do projeto VBA (`vba_bin.py`) e a inclusão do Power Query (`powerquery.py`). |
+
+## Estrutura lida de cada planilha de embarque
+
+- **Aba NAVIO:** navio (`NAVIO :`), cliente (`CLIENTE :`), produto (`PRODUTO:`) e data de início (`INÍCIO:`), localizados pelo rótulo.
+- **Aba que começa com "Farol automático":** modelo antigo (linhas 8 a 16) ou novo (linhas 11 a 21). Colunas parâmetro, Lim. Inf., Lim. Sup. e Valor. A massa é a célula abaixo de "Carga TMN" ou "CARGA (TMN)".
+
+## Como gerar o arquivo de novo
+
+```bash
+cd painel/build && npm install
+```
+
+```bash
+cd painel/build && python3 construir.py --saida ../Painel_Qualidade_Embarques.xlsm
+```
+
+```bash
+cd painel/build && python3 gerar_docs.py
+```
+
+Para gerar uma cópia já apontada para o SharePoint, use `--site` e `--pasta`. Não grave essa cópia neste repositório, que é público.
+
+Requisitos: Python 3 com `xlsxwriter` e `openpyxl`; Node.js (pacote `cfb`).

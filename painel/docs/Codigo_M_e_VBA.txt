@@ -1,0 +1,616 @@
+PAINEL DE QUALIDADE DOS EMBARQUES - CÓDIGO DAS CONSULTAS (POWER QUERY, LINGUAGEM M) E DAS MACROS (VBA)
+====================================================================================================
+
+Ordem das consultas no arquivo. As três últimas carregam tabelas (tbLog na aba Log; fEmbarque e
+dEmbarque na aba Dados, oculta). As demais são somente conexão.
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: fxCfg  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// fxCfg: lê o valor de uma célula nomeada da aba Config (ex.: "cfgSite").
+// Devolve null quando o nome não existe ou a célula está vazia.
+(Nome as text) as any =>
+let
+    Item = Excel.CurrentWorkbook(){[Name = Nome]}?,
+    Valor = if Item = null then null else Item[Content]{0}?[Column1]?,
+    Limpo = if Valor is text and Text.Trim(Valor) = "" then null else Valor
+in
+    Limpo
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: fxNum  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// fxNum: converte o conteúdo de uma célula em número.
+// - número: devolvido como está (sem arredondar);
+// - texto com vírgula: lido em pt-BR ("9,15" -> 9,15; "1.234,5" -> 1234,5);
+// - texto só com ponto: lido como decimal com ponto ("9.15" -> 9,15);
+// - vazio, "-" ou texto não numérico: null.
+(Valor as any) as nullable number =>
+let
+    Resultado =
+        if Valor = null then null
+        else if Valor is number then Valor
+        else
+            let
+                Texto = Text.Trim(Text.From(Valor, "pt-BR"))
+            in
+                if Texto = "" or Texto = "-" then null
+                else if Text.Contains(Texto, ",") then try Number.FromText(Texto, "pt-BR") otherwise null
+                else try Number.FromText(Texto, "en-US") otherwise null
+in
+    Resultado
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: fxData  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// fxData: converte o conteúdo da célula INÍCIO em data (sem hora).
+// Aceita data/hora do Excel, número de série e texto "dd/mm/aaaa" ou "dd/mm/aaaa - hh:mm".
+(Valor as any) as nullable date =>
+let
+    Resultado =
+        if Valor = null then null
+        else if Valor is datetime then DateTime.Date(Valor)
+        else if Valor is date then Valor
+        else if Valor is datetimezone then DateTime.Date(DateTimeZone.RemoveZone(Valor))
+        else if Valor is number then try Date.From(Valor) otherwise null
+        else
+            let
+                Texto = Text.Trim(Text.From(Valor))
+            in
+                try Date.FromText(Text.Start(Texto, 10), [Format = "dd/MM/yyyy", Culture = "pt-BR"])
+                otherwise try DateTime.Date(DateTime.FromText(Texto, "pt-BR")) otherwise null
+in
+    Resultado
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: fxRotulo  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// fxRotulo: normaliza um rótulo para comparação (maiúsculas, sem espaços e sem ":").
+// Ex.: "NAVIO :" -> "NAVIO"; "Lim. Inf." -> "LIM.INF."; "CaO (%)" -> "CAO(%)".
+(Valor as any) as text =>
+let
+    Texto = if Valor = null then "" else try Text.From(Valor, "pt-BR") otherwise "",
+    Normal = Text.Upper(Text.Remove(Text.Trim(Texto), {" ", ":"}))
+in
+    Normal
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: tParametros  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// tParametros: tabela de parâmetros da aba Config (tbParametros), uma linha por rótulo aceito.
+// O nome padronizado, a unidade e as casas decimais do arredondamento vêm daqui.
+let
+    Fonte = Excel.CurrentWorkbook(){[Name = "tbParametros"]}[Content],
+    Tipos = Table.TransformColumnTypes(Fonte, {
+        {"Parâmetro", type text}, {"Rótulos na planilha", type text}, {"Unidade", type text},
+        {"Casas decimais", Int64.Type}, {"Ordem", Int64.Type}}, "pt-BR"),
+    Validos = Table.SelectRows(Tipos, each [Parâmetro] <> null and Text.Trim([Parâmetro]) <> ""),
+    ListaRotulos = Table.AddColumn(Validos, "Rótulo", each
+        List.Select(List.Transform(Text.Split([#"Rótulos na planilha"] ?? [Parâmetro], ";"), Text.Trim), each _ <> ""),
+        type list),
+    UmPorLinha = Table.ExpandListColumn(ListaRotulos, "Rótulo"),
+    Chave = Table.AddColumn(UmPorLinha, "Chave", each fxRotulo([Rótulo]), type text),
+    Final = Table.Buffer(Table.SelectColumns(Chave, {"Chave", "Parâmetro", "Unidade", "Casas decimais", "Ordem"}))
+in
+    Final
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: fxExtrairEmbarque  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// fxExtrairEmbarque: extrai os dados de UMA planilha de embarque.
+// Lê somente duas abas, localizando tudo por RÓTULO (não por posição fixa):
+//   - NAVIO: navio ("NAVIO :"), cliente ("CLIENTE :"), produto ("PRODUTO:") e data ("INÍCIO:");
+//   - aba cujo nome começa com "Farol" (modelos antigo e novo): a linha de cabeçalho é a que
+//     contém "Inf" ou "Lim. Inf."; o rótulo do parâmetro fica na coluna à esquerda, o LSE à direita
+//     e o valor duas colunas à direita. A massa é a célula abaixo do rótulo "Carga TMN"/"CARGA (TMN)";
+//     massa vazia vira 0 (decisão do usuário em 30/11/2026).
+// Devolve uma tabela com uma linha por parâmetro reconhecido. Rótulos sem correspondência em
+// tbParametros voltam com Parâmetro = null (viram aviso no Log). Falhas geram erro com o motivo.
+// SE O MODELO DA PLANILHA MUDAR, AJUSTE SOMENTE ESTA FUNÇÃO e registre a mudança na aba Instruções.
+(Conteudo as binary) as table =>
+let
+    Livro = Excel.Workbook(Conteudo, null, true),
+    Abas = Table.SelectRows(Livro, each [Kind] = "Sheet"),
+    AbasNavio = Table.SelectRows(Abas, each fxRotulo([Name]) = "NAVIO"),
+    AbasFarol = Table.SelectRows(Abas, each Text.StartsWith(fxRotulo([Name]), "FAROL")),
+    Verifica =
+        if Table.RowCount(AbasNavio) = 0 then error Error.Record("Modelo", "Aba NAVIO não encontrada")
+        else if Table.RowCount(AbasFarol) = 0 then error Error.Record("Modelo", "Aba 'Farol automático' não encontrada")
+        else if Table.RowCount(AbasFarol) > 1 then error Error.Record("Modelo", "Mais de uma aba 'Farol automático'")
+        else true,
+
+    // Recorta a área útil e troca células com erro (#N/D, #REF! ...) por null
+    Recorte = (Tabela as table, Linhas as number, Colunas as number) as list =>
+        let
+            Cols = List.FirstN(Table.ColumnNames(Tabela), Colunas),
+            Parte = Table.SelectColumns(Table.FirstN(Tabela, Linhas), Cols),
+            SemErro = Table.ReplaceErrorValues(Parte, List.Transform(Cols, each {_, null}))
+        in
+            List.Buffer(Table.ToRows(SemErro)),
+
+    // Primeiro valor não vazio à direita do rótulo procurado
+    ValorApos = (Linhas as list, Rotulo as text) as any =>
+        let
+            PorLinha = List.Transform(Linhas, (L) =>
+                let
+                    P = List.PositionOf(List.Transform(L, fxRotulo), Rotulo)
+                in
+                    if P < 0 then null
+                    else List.First(List.Select(List.Skip(L, P + 1),
+                        each _ <> null and Text.Trim(Text.From(_, "pt-BR")) <> ""), null)),
+            Achado = List.First(List.Select(PorLinha, each _ <> null), null)
+        in
+            Achado,
+
+    Navio = if Verifica then Recorte(AbasNavio{0}[Data], 15, 60) else null,
+    NavioNome = ValorApos(Navio, "NAVIO"),
+    Cliente = ValorApos(Navio, "CLIENTE"),
+    Produto = ValorApos(Navio, "PRODUTO"),
+    DataInicio = fxData(ValorApos(Navio, "INÍCIO")),
+    VerificaCab =
+        if NavioNome = null then error Error.Record("Modelo", "Nome do navio não encontrado na aba NAVIO (rótulo 'NAVIO :')")
+        else if Produto = null then error Error.Record("Modelo", "Produto não encontrado na aba NAVIO (rótulo 'PRODUTO:')")
+        else if DataInicio = null then error Error.Record("Modelo", "Data de início ausente ou inválida na aba NAVIO (rótulo 'INÍCIO:')")
+        else true,
+
+    Farol = Recorte(AbasFarol{0}[Data], 60, 30),
+    PosCab = List.PositionOf(List.Transform(Farol, (L) =>
+        List.ContainsAny(List.Transform(L, fxRotulo), {"INF", "LIM.INF."})), true),
+    ColLIE = if PosCab < 0
+        then error Error.Record("Modelo", "Cabeçalho de limites ('Inf' ou 'Lim. Inf.') não encontrado na aba Farol")
+        else List.PositionOfAny(List.Transform(Farol{PosCab}, fxRotulo), {"INF", "LIM.INF."}),
+    VerificaCol = if ColLIE < 1 then error Error.Record("Modelo", "Coluna de rótulos à esquerda de 'Inf' não encontrada") else true,
+
+    // Massa: célula logo abaixo do rótulo que contém "CARGA"
+    PosCarga = List.First(List.Select(
+        List.Transform({0 .. List.Count(Farol) - 2}, (i) =>
+            let C = List.PositionOf(List.Transform(Farol{i}, (v) => Text.Contains(fxRotulo(v), "CARGA")), true)
+            in if C < 0 then null else {i, C}),
+        each _ <> null), null),
+    Massa = if PosCarga = null then 0 else fxNum(Farol{PosCarga{0} + 1}{PosCarga{1}}) ?? 0,
+
+    Linhas = List.Skip(Farol, PosCab + 1),
+    Brutas = Table.FromRecords(List.Transform(Linhas, (L) => [
+        Rótulo = L{ColLIE - 1}?,
+        LIE = fxNum(L{ColLIE}?),
+        LSE = fxNum(L{ColLIE + 1}?),
+        Valor = fxNum(L{ColLIE + 2}?)
+    ]), type table [Rótulo = any, LIE = nullable number, LSE = nullable number, Valor = nullable number]),
+    ComRotulo = Table.SelectRows(Brutas, each [Rótulo] <> null and Text.Trim(Text.From([Rótulo], "pt-BR")) <> ""),
+    ComChave = Table.AddColumn(ComRotulo, "Chave", each fxRotulo([Rótulo]), type text),
+    Juntas = Table.NestedJoin(ComChave, {"Chave"}, tParametros, {"Chave"}, "P", JoinKind.LeftOuter),
+    Expande = Table.ExpandTableColumn(Juntas, "P", {"Parâmetro", "Unidade", "Casas decimais", "Ordem"}),
+    // Mantém os reconhecidos e os não reconhecidos que trazem algum número (estes viram aviso)
+    Uteis = Table.SelectRows(Expande, each [Parâmetro] <> null or [LIE] <> null or [LSE] <> null or [Valor] <> null),
+    VerificaParam = if Table.RowCount(Table.SelectRows(Uteis, each [Parâmetro] <> null)) = 0
+        then error Error.Record("Modelo", "Nenhum parâmetro reconhecido na aba Farol") else true,
+    Cabecalho = Table.AddColumn(
+        Table.AddColumn(
+            Table.AddColumn(
+                Table.AddColumn(
+                    Table.AddColumn(Uteis, "Navio", each Text.Trim(Text.From(NavioNome, "pt-BR")), type text),
+                "Cliente", each if Cliente = null then null else Text.Trim(Text.From(Cliente, "pt-BR")), type text),
+            "Produto", each Text.Trim(Text.From(Produto, "pt-BR")), type text),
+        "Data", each DataInicio, type date),
+    "Massa", each Massa, type number),
+    Final =
+        if Verifica and VerificaCab and VerificaCol and VerificaParam
+        then Table.Buffer(Table.TransformColumns(
+            Table.SelectColumns(Cabecalho, {"Navio", "Cliente", "Produto", "Data", "Massa",
+                "Rótulo", "Parâmetro", "Unidade", "Casas decimais", "Ordem", "Valor", "LIE", "LSE"}),
+            {{"Rótulo", each Text.Trim(Text.From(_, "pt-BR")), type text}}))
+        else error Error.Record("Modelo", "Falha na verificação do modelo")
+in
+    Final
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: Arquivos  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// Arquivos: lista os arquivos da pasta configurada na aba Config.
+//   cfgOrigem = "SharePoint"  -> cfgSite (endereço do site) + cfgPasta (biblioteca/pasta/subpasta)
+//   cfgOrigem = "Pasta local" -> cfgPastaLocal (ex.: C:\Testes\Embarques), útil para testes
+// Nenhum endereço fica gravado aqui: trocar a pasta exige alterar somente a aba Config.
+// Lê apenas os arquivos da própria pasta (não entra em subpastas).
+let
+    Origem = fxCfg("cfgOrigem") ?? "SharePoint",
+    Fonte =
+        if Origem = "Pasta local" then
+            let
+                Caminho = fxCfg("cfgPastaLocal"),
+                Lista = if Caminho = null then error "Preencha a pasta local na aba Config (cfgPastaLocal)"
+                        else Folder.Contents(Caminho)
+            in
+                Lista
+        else
+            let
+                Site = fxCfg("cfgSite"),
+                Pasta = fxCfg("cfgPasta"),
+                Segmentos = if Pasta = null then {}
+                    else List.Select(List.Transform(Text.Split(Text.Replace(Pasta, "\", "/"), "/"), Text.Trim), each _ <> ""),
+                Raiz = if Site = null then error "Preencha o endereço do site do SharePoint na aba Config (cfgSite)"
+                       else SharePoint.Contents(Site, [ApiVersion = 15]),
+                Navega = List.Accumulate(Segmentos, Raiz, (Atual, Nome) =>
+                    let Item = Table.SelectRows(Atual, each Text.Lower(Text.Trim([Name])) = Text.Lower(Nome))
+                    in if Table.RowCount(Item) = 0
+                       then error ("Pasta '" & Nome & "' não encontrada. Confira cfgPasta na aba Config.")
+                       else Item{0}[Content])
+            in
+                Navega,
+    SoArquivos = Table.SelectRows(Fonte, each [Content] is binary),
+    Colunas = Table.SelectColumns(SoArquivos, {"Name", "Extension", "Date modified", "Content"}),
+    Renomeia = Table.RenameColumns(Colunas, {{"Name", "Arquivo"}, {"Extension", "Extensão"}, {"Date modified", "Modificado"}}),
+    Classifica = Table.AddColumn(Renomeia, "Tipo", each
+        if Text.StartsWith([Arquivo], "~$") then "Temporário"
+        else if Text.Lower([Extensão] ?? "") <> ".xlsx" then "Outro formato"
+        else "Planilha", type text)
+in
+    Classifica
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: Leitura  (somente conexão)
+----------------------------------------------------------------------------------------------------
+// Leitura: aplica fxExtrairEmbarque a cada planilha .xlsx da pasta (R8: um arquivo com problema
+// é registrado e não interrompe a carga dos demais) e marca duplicados (R7).
+// Critério de duplicado: mesmo navio + produto + data de início. Mantém o arquivo modificado
+// mais recentemente; os demais ficam com Situação = "Duplicado" e não entram nos cálculos.
+let
+    Fonte = Arquivos,
+    Tenta = Table.AddColumn(Fonte, "Resultado", each
+        if [Tipo] = "Planilha" then try fxExtrairEmbarque([Content]) else null),
+    SemConteudo = Table.RemoveColumns(Tenta, {"Content"}),
+    Situacao = Table.AddColumn(SemConteudo, "Situação", each
+        if [Tipo] = "Temporário" then "Ignorado"
+        else if [Tipo] = "Outro formato" then "Ignorado"
+        else if [Resultado][HasError] then "Erro"
+        else if Table.RowCount(Table.SelectRows([Resultado][Value], each [Parâmetro] = null)) > 0
+            then "OK com aviso"
+        else "OK", type text),
+    // Erros com Reason "Modelo" são verificações da fxExtrairEmbarque; os demais vêm do próprio Excel/arquivo
+    Motivo = Table.AddColumn(Situacao, "Motivo", each
+        if [Tipo] = "Temporário" then "Arquivo temporário do Excel (~$)"
+        else if [Tipo] = "Outro formato" then "Formato diferente de .xlsx"
+        else if [Situação] = "Erro" then
+            (if [Resultado][Error][Reason] = "Modelo" then [Resultado][Error][Message]
+             else "Arquivo corrompido, aberto ou ilegível (" & ([Resultado][Error][Message] ?? "sem detalhe") & ")")
+        else if [Situação] = "OK com aviso" then
+            "Rótulo não mapeado em tbParametros: " & Text.Combine(
+                Table.SelectRows([Resultado][Value], each [Parâmetro] = null)[Rótulo], "; ")
+        else null, type text),
+    Dados = Table.AddColumn(Motivo, "Dados", each
+        if [Situação] = "OK" or [Situação] = "OK com aviso" then [Resultado][Value] else null),
+    Info = Table.AddColumn(Dados, "Cab", each
+        if [Dados] = null then [Navio = null, Produto = null, Data = null]
+        else [Navio = [Dados]{0}[Navio], Produto = [Dados]{0}[Produto], Data = [Dados]{0}[Data]]),
+    Expande = Table.ExpandRecordColumn(Info, "Cab", {"Navio", "Produto", "Data"}),
+    Chave = Table.AddColumn(Expande, "IdEmbarque", each
+        if [Dados] = null then null
+        else Text.Upper([Navio]) & "|" & Text.Upper([Produto]) & "|" & Date.ToText([Data], [Format = "yyyy-MM-dd"]),
+        type text),
+    Buffer = Table.Buffer(Chave),
+    // R7: dentro de cada grupo (mesmo IdEmbarque), posição 1 = arquivo mantido (modificado mais recente)
+    Agrupa = Table.Group(Buffer, {"IdEmbarque"}, {{"G", (T) =>
+        let
+            Ordenada = Table.Sort(T, {{"Modificado", Order.Descending}, {"Arquivo", Order.Ascending}}),
+            ComPos = Table.AddIndexColumn(Ordenada, "Pos", 1, 1),
+            Primeiro = Ordenada{0}[Arquivo]
+        in
+            Table.AddColumn(ComPos, "ArquivoMantido", each Primeiro, type text), type table}}),
+    Mantido = Table.Combine(Agrupa[G]),
+    SituacaoFinal = Table.AddColumn(Mantido, "SituaçãoFinal", each
+        if [IdEmbarque] <> null and [Pos] > 1 then "Duplicado" else [Situação], type text),
+    MotivoFinal = Table.AddColumn(SituacaoFinal, "MotivoFinal", each
+        if [SituaçãoFinal] = "Duplicado"
+        then "Mesmo embarque (navio + produto + data) do arquivo '" & [ArquivoMantido] & "'; não contado"
+        else [Motivo], type text),
+    Final = Table.Buffer(Table.SelectColumns(MotivoFinal,
+        {"Arquivo", "Modificado", "SituaçãoFinal", "MotivoFinal", "Navio", "Produto", "Data", "IdEmbarque", "Dados"}))
+in
+    Final
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: Log  (carrega a tabela tbLog)
+----------------------------------------------------------------------------------------------------
+// Log: uma linha por arquivo encontrado na pasta, com a situação da leitura (R8).
+// Situação: OK | OK com aviso | Erro | Ignorado | Duplicado.
+// Conferência (RF2): arquivos na pasta = OK + OK com aviso + Erro + Ignorado + Duplicado;
+//                    embarques carregados = OK + OK com aviso.
+let
+    Fonte = Leitura,
+    Parametros = Table.AddColumn(Fonte, "Parâmetros lidos", each
+        if [Dados] = null then null else Table.RowCount(Table.SelectRows([Dados], each [Parâmetro] <> null)), Int64.Type),
+    Colunas = Table.SelectColumns(Parametros,
+        {"Arquivo", "Modificado", "SituaçãoFinal", "MotivoFinal", "Navio", "Produto", "Data", "Parâmetros lidos"}),
+    Renomeia = Table.RenameColumns(Colunas, {{"SituaçãoFinal", "Situação"}, {"MotivoFinal", "Motivo"}}),
+    Tipos = Table.TransformColumnTypes(Renomeia, {{"Arquivo", type text}, {"Modificado", type datetime},
+        {"Situação", type text}, {"Motivo", type text}, {"Navio", type text}, {"Produto", type text}, {"Data", type date}}),
+    Ordena = Table.Sort(Tipos, {{"Arquivo", Order.Ascending}})
+in
+    Ordena
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: fEmbarque  (carrega a tabela fEmbarque)
+----------------------------------------------------------------------------------------------------
+// fEmbarque: tabela fato em formato longo, uma linha por embarque e parâmetro.
+// Regras aplicadas:
+//   R2  ValorComparado = valor arredondado com as casas decimais de tbParametros
+//       (arredondamento comercial: 0,5 sobe; decisão do usuário em 30/11/2026).
+//       Sem casas definidas, compara o valor como registrado.
+//   R1  Status: "Sem especificação" (sem LIE e sem LSE) | "Sem resultado" (valor ausente) |
+//       "Fora" (abaixo do LIE ou acima do LSE) | "Dentro" (LIE <= valor <= LSE; igual ao limite é Dentro).
+//   R5  Afastamento = ValorComparado - limite violado (negativo abaixo do LIE, positivo acima do LSE).
+let
+    Fonte = Table.SelectRows(Leitura, each [SituaçãoFinal] = "OK" or [SituaçãoFinal] = "OK com aviso"),
+    Base = Table.SelectColumns(Fonte, {"Arquivo", "IdEmbarque", "Dados"}),
+    Expande = Table.ExpandTableColumn(Base, "Dados",
+        {"Navio", "Cliente", "Produto", "Data", "Massa", "Parâmetro", "Unidade", "Casas decimais", "Ordem", "Valor", "LIE", "LSE"}),
+    Reconhecidos = Table.SelectRows(Expande, each [Parâmetro] <> null),
+    Arred = Table.AddColumn(Reconhecidos, "ValorComparado", each
+        if [Valor] = null then null
+        else if [Casas decimais] = null then [Valor]
+        else Number.Round(Decimal.From([Valor]), [Casas decimais], RoundingMode.AwayFromZero), type number),
+    Status = Table.AddColumn(Arred, "Status", each
+        if [LIE] = null and [LSE] = null then "Sem especificação"
+        else if [Valor] = null then "Sem resultado"
+        else if [LIE] <> null and [ValorComparado] < [LIE] then "Fora"
+        else if [LSE] <> null and [ValorComparado] > [LSE] then "Fora"
+        else "Dentro", type text),
+    Limite = Table.AddColumn(Status, "LimiteViolado", each
+        if [Status] <> "Fora" then null
+        else if [LIE] <> null and [ValorComparado] < [LIE] then "LIE" else "LSE", type text),
+    Afast = Table.AddColumn(Limite, "Afastamento", each
+        if [LimiteViolado] = "LIE" then Number.Round(Decimal.From([ValorComparado] - [LIE]), 6)
+        else if [LimiteViolado] = "LSE" then Number.Round(Decimal.From([ValorComparado] - [LSE]), 6)
+        else null, type number),
+    Colunas = Table.SelectColumns(Afast, {"IdEmbarque", "Arquivo", "Navio", "Cliente", "Produto", "Data", "Massa",
+        "Parâmetro", "Unidade", "Ordem", "Valor", "Casas decimais", "ValorComparado", "LIE", "LSE",
+        "Status", "LimiteViolado", "Afastamento"}),
+    Tipos = Table.TransformColumnTypes(Colunas, {{"IdEmbarque", type text}, {"Arquivo", type text}, {"Navio", type text},
+        {"Cliente", type text}, {"Produto", type text}, {"Data", type date}, {"Massa", type number},
+        {"Parâmetro", type text}, {"Unidade", type text}, {"Ordem", Int64.Type}, {"Valor", type number},
+        {"Casas decimais", Int64.Type}, {"ValorComparado", type number}, {"LIE", type number}, {"LSE", type number},
+        {"Status", type text}, {"LimiteViolado", type text}, {"Afastamento", type number}}),
+    Ordena = Table.Sort(Tipos, {{"Data", Order.Ascending}, {"Navio", Order.Ascending}, {"Ordem", Order.Ascending}})
+in
+    Ordena
+
+----------------------------------------------------------------------------------------------------
+CONSULTA: dEmbarque  (carrega a tabela dEmbarque)
+----------------------------------------------------------------------------------------------------
+// dEmbarque: uma linha por embarque (sem duplicados), com a classificação do embarque (R3).
+//   "Em andamento"  nenhum parâmetro com resultado (não entra no cálculo; aparece nas pendências);
+//   "Não conforme"  pelo menos um parâmetro "Fora";
+//   "Pendente"      nenhum "Fora", mas algum parâmetro com especificação está "Sem resultado"
+//                   (não entra no cálculo; aparece nas pendências);
+//   "Conforme"      todos os parâmetros com especificação estão "Dentro".
+let
+    Fonte = fEmbarque,
+    Agrupa = Table.Group(Fonte, {"IdEmbarque", "Arquivo", "Navio", "Cliente", "Produto", "Data", "Massa"}, {
+        {"Avaliados", each List.Count(List.Select([Status], (s) => s = "Dentro" or s = "Fora")), Int64.Type},
+        {"Fora", each List.Count(List.Select([Status], (s) => s = "Fora")), Int64.Type},
+        {"SemResultado", each List.Count(List.Select([Status], (s) => s = "Sem resultado")), Int64.Type},
+        {"ComValor", each List.NonNullCount([Valor]), Int64.Type}}),
+    StatusEmb = Table.AddColumn(Agrupa, "StatusEmbarque", each
+        if [ComValor] = 0 then "Em andamento"
+        else if [Fora] > 0 then "Não conforme"
+        else if [SemResultado] > 0 then "Pendente"
+        else "Conforme", type text),
+    Rotulo = Table.AddColumn(StatusEmb, "Embarque", each [Navio] & " " & Date.ToText([Data], [Format = "dd/MM/yyyy"]), type text),
+    Mes = Table.AddColumn(Rotulo, "Mês", each Date.StartOfMonth([Data]), type date),
+    Colunas = Table.SelectColumns(Mes, {"IdEmbarque", "Embarque", "Arquivo", "Navio", "Cliente", "Produto", "Data", "Mês",
+        "Massa", "Avaliados", "Fora", "SemResultado", "StatusEmbarque"}),
+    Ordena = Table.Sort(Colunas, {{"Data", Order.Ascending}, {"Navio", Order.Ascending}})
+in
+    Ordena
+
+----------------------------------------------------------------------------------------------------
+VBA: modPainel.bas
+----------------------------------------------------------------------------------------------------
+Attribute VB_Name = "modPainel"
+' ==========================================================================
+' Painel Gerencial de Qualidade dos Embarques - LCE Ubu
+' Módulo principal: atualização dos dados, exportação do Painel em PDF,
+' segmentação de dados (seleção múltipla de navios) e limpeza de filtros.
+' Nenhum endereço de SharePoint fica neste código: a origem dos dados é
+' lida pelo Power Query nas células nomeadas da aba Config.
+' ==========================================================================
+Option Explicit
+
+Private Const ABA_PAINEL As String = "Painel"
+Private Const ABA_DADOS As String = "Dados"
+Private Const ABA_LOG As String = "Log"
+Private Const TAB_EMBARQUES As String = "dEmbarque"
+Private Const TAB_LOG As String = "tbLog"
+Private Const CACHE_NAVIO As String = "SegNavio"
+
+' --------------------------------------------------------------------------
+' Botão "Atualizar dados": atualiza todas as consultas, uma por vez (sem
+' segundo plano, para que um erro seja percebido aqui), recalcula a pasta,
+' registra a data e hora da última atualização e mostra o resumo do Log.
+' --------------------------------------------------------------------------
+Public Sub AtualizarDados()
+    Dim ws As Worksheet
+    Dim lo As ListObject
+    Dim etapa As String
+    Dim resumo As String
+    Dim calcAnterior As XlCalculation
+
+    On Error GoTo Falha
+    calcAnterior = Application.Calculation
+    Application.ScreenUpdating = False
+    Application.Cursor = xlWait
+    Application.StatusBar = "Atualizando dados dos embarques. Aguarde..."
+
+    ' Atualiza cada tabela carregada pelo Power Query (Log, fEmbarque, dEmbarque)
+    For Each ws In ThisWorkbook.Worksheets
+        For Each lo In ws.ListObjects
+            If lo.SourceType = xlSrcQuery Then
+                etapa = "tabela " & lo.Name
+                Application.StatusBar = "Atualizando " & lo.Name & "..."
+                ' Sem segundo plano, para que um erro seja capturado nesta macro
+                lo.QueryTable.BackgroundQuery = False
+                lo.QueryTable.Refresh BackgroundQuery:=False
+            End If
+        Next lo
+    Next ws
+
+    etapa = "recalcular"
+    Application.CalculateFull
+    ThisWorkbook.Names("cfgUltimaAtualizacao").RefersToRange.Value = Now
+
+    etapa = "segmentação de navios"
+    GarantirSegmentacaoNavio
+
+    resumo = ResumoLog()
+    GoTo Sair
+
+Falha:
+    resumo = ""
+    MsgBox "Não foi possível concluir a atualização." & vbCrLf & vbCrLf & _
+           "Etapa: " & etapa & vbCrLf & _
+           "Erro " & Err.Number & ": " & Err.Description & vbCrLf & vbCrLf & _
+           "Verifique a conexão com o SharePoint, o endereço na aba Config e a aba Log. " & _
+           "Veja a aba Instruções, item 'Problemas comuns'.", vbExclamation, "Atualizar dados"
+
+Sair:
+    Application.StatusBar = False
+    Application.Cursor = xlDefault
+    Application.ScreenUpdating = True
+    Application.Calculation = calcAnterior
+    If resumo <> "" Then MsgBox resumo, vbInformation, "Atualizar dados"
+End Sub
+
+' Monta o texto de resumo a partir da tabela de Log (contagem por situação).
+Private Function ResumoLog() As String
+    Dim lo As ListObject
+    Dim rg As Range
+    Dim nOk As Long, nAviso As Long, nErro As Long, nIgn As Long, nDup As Long, nTotal As Long
+    Dim txt As String
+
+    Set lo = ThisWorkbook.Worksheets(ABA_LOG).ListObjects(TAB_LOG)
+    Set rg = lo.ListColumns("Situação").DataBodyRange
+    If Not rg Is Nothing Then
+        nOk = Application.WorksheetFunction.CountIf(rg, "OK")
+        nAviso = Application.WorksheetFunction.CountIf(rg, "OK com aviso")
+        nErro = Application.WorksheetFunction.CountIf(rg, "Erro")
+        nIgn = Application.WorksheetFunction.CountIf(rg, "Ignorado")
+        nDup = Application.WorksheetFunction.CountIf(rg, "Duplicado")
+    End If
+    nTotal = nOk + nAviso + nErro + nIgn + nDup
+
+    txt = "Atualização concluída em " & Format(Now, "dd/mm/yyyy hh:nn") & "." & vbCrLf & vbCrLf & _
+          "Arquivos na pasta: " & nTotal & vbCrLf & _
+          "  Embarques carregados: " & (nOk + nAviso) & IIf(nAviso > 0, " (" & nAviso & " com aviso)", "") & vbCrLf & _
+          "  Com erro: " & nErro & vbCrLf & _
+          "  Duplicados (não contados): " & nDup & vbCrLf & _
+          "  Ignorados (temporários ou outro formato): " & nIgn
+    If nErro + nAviso + nDup > 0 Then
+        txt = txt & vbCrLf & vbCrLf & "Confira os detalhes na aba Log."
+    End If
+    ResumoLog = txt
+End Function
+
+' --------------------------------------------------------------------------
+' Botão "Exportar PDF": exporta a aba Painel em uma folha A4 paisagem.
+' --------------------------------------------------------------------------
+Public Sub ExportarPDF()
+    Dim ws As Worksheet
+    Dim arquivo As Variant
+    Dim sugestao As String
+
+    On Error GoTo Falha
+    Set ws = ThisWorkbook.Worksheets(ABA_PAINEL)
+    sugestao = "Painel_Qualidade_Embarques_" & Format(Now, "yyyy-mm-dd_hhnn") & ".pdf"
+    arquivo = Application.GetSaveAsFilename(InitialFileName:=sugestao, _
+              FileFilter:="Arquivo PDF (*.pdf), *.pdf", Title:="Salvar o Painel em PDF")
+    If VarType(arquivo) = vbBoolean Then Exit Sub   ' usuário cancelou
+
+    Application.ScreenUpdating = False
+    ' Garante A4 paisagem em uma única página
+    With ws.PageSetup
+        .Orientation = xlLandscape
+        .PaperSize = xlPaperA4
+        .Zoom = False
+        .FitToPagesWide = 1
+        .FitToPagesTall = 1
+        .CenterHorizontally = True
+    End With
+    ws.ExportAsFixedFormat Type:=xlTypePDF, Filename:=CStr(arquivo), _
+        Quality:=xlQualityStandard, IncludeDocProperties:=True, _
+        IgnorePrintAreas:=False, OpenAfterPublish:=True
+    Application.ScreenUpdating = True
+    Exit Sub
+
+Falha:
+    Application.ScreenUpdating = True
+    MsgBox "Não foi possível exportar o PDF." & vbCrLf & _
+           "Erro " & Err.Number & ": " & Err.Description & vbCrLf & vbCrLf & _
+           "Se o arquivo estiver aberto em outro programa, feche-o e tente de novo.", _
+           vbExclamation, "Exportar PDF"
+End Sub
+
+' --------------------------------------------------------------------------
+' Cria, se ainda não existir, a segmentação de dados "Navio" (seleção
+' múltipla) ligada à tabela dEmbarque, na área reservada do Painel.
+' --------------------------------------------------------------------------
+Public Sub GarantirSegmentacaoNavio()
+    Dim sc As SlicerCache
+    Dim lo As ListObject
+    Dim area As Range
+
+    ' Já existe? Então não faz nada.
+    On Error Resume Next
+    Set sc = ThisWorkbook.SlicerCaches(CACHE_NAVIO)
+    On Error GoTo Falha
+    If Not sc Is Nothing Then Exit Sub
+
+    Set lo = ThisWorkbook.Worksheets(ABA_DADOS).ListObjects(TAB_EMBARQUES)
+    Set area = ThisWorkbook.Names("areaSegNavio").RefersToRange
+    Set sc = ThisWorkbook.SlicerCaches.Add2(lo, "Navio", CACHE_NAVIO)
+    With sc.Slicers.Add(ThisWorkbook.Worksheets(ABA_PAINEL), , "SegNavioPainel", "Navio (seleção múltipla)", _
+                        area.Top, area.Left, area.Width, area.Height)
+        .NumberOfColumns = 1
+        .RowHeight = 15
+    End With
+    sc.CrossFilterType = xlSlicerNoCrossFilter
+    Exit Sub
+
+Falha:
+    ' Não interrompe o uso do painel: sem a segmentação, todos os navios entram.
+    Debug.Print "Segmentação de navios não criada: " & Err.Description
+End Sub
+
+' --------------------------------------------------------------------------
+' Botão "Limpar filtros": volta o Painel para todo o período, todos os
+' produtos e todos os navios.
+' --------------------------------------------------------------------------
+Public Sub LimparFiltros()
+    Dim sc As SlicerCache
+
+    On Error GoTo Falha
+    ThisWorkbook.Names("fDataIniEntrada").RefersToRange.ClearContents
+    ThisWorkbook.Names("fDataFimEntrada").RefersToRange.ClearContents
+    ThisWorkbook.Names("fProduto").RefersToRange.Value = "Todos"
+    On Error Resume Next
+    Set sc = ThisWorkbook.SlicerCaches(CACHE_NAVIO)
+    On Error GoTo Falha
+    If Not sc Is Nothing Then sc.ClearManualFilter
+    Exit Sub
+
+Falha:
+    MsgBox "Não foi possível limpar os filtros: " & Err.Description, vbExclamation, "Limpar filtros"
+End Sub
+
+----------------------------------------------------------------------------------------------------
+VBA: ThisWorkbook.cls  (módulo EstaPastaDeTrabalho)
+----------------------------------------------------------------------------------------------------
+' ==========================================================================
+' EstaPastaDeTrabalho: ao abrir, garante a segmentação de navios no Painel.
+' Não atualiza os dados automaticamente (use o botão "Atualizar dados").
+' ==========================================================================
+Option Explicit
+
+Private Sub Workbook_Open()
+    On Error Resume Next
+    GarantirSegmentacaoNavio
+End Sub
+

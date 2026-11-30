@@ -1,0 +1,1 @@
+{ "name": "painel-build", "private": true, "dependencies": { "cfb": "^1.2.2" } }
