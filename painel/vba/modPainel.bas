@@ -217,9 +217,11 @@ Public Sub ExportarPDF()
     If VarType(arquivo) = vbBoolean Then Exit Sub   ' usuário cancelou
 
     ' Os botões não saem no PDF
+    ' (Type 8 = controle de formulário, ou seja, os botões)
     For Each shp In ws.Shapes
-        If shp.Type = 8 Then   ' 8 = controle de formulário (botão)
+        If shp.Type = 8 Then
             shp.ControlFormat.PrintObject = False
+        End If
     Next shp
     With ws.PageSetup
         .Orientation = xlLandscape
