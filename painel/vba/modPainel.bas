@@ -276,6 +276,8 @@ Public Sub LimparFiltros()
     Set sc = ThisWorkbook.SlicerCaches(CACHE_NAVIO)
     On Error GoTo Falha
     If Not sc Is Nothing Then sc.ClearManualFilter
+    Application.Calculate
+    AjustarGraficos
     Exit Sub
 
 Falha:
@@ -284,8 +286,10 @@ End Sub
 
 ' --------------------------------------------------------------------------
 ' Ajusta o tamanho das séries dos gráficos de evolução mensal e de resultados
-' por embarque ao número de pontos do filtro atual (aba Calc). Chamado
-' sempre que o Painel recalcula (evento da planilha Painel).
+' por embarque ao número de pontos do filtro atual (aba Calc). Chamado ao
+' abrir, depois de atualizar, ao limpar filtros e quando um filtro muda.
+' (Ao mudar só a segmentação de navios, clique em Limpar filtros ou
+' altere outro filtro para reajustar o tamanho dos gráficos.)
 ' --------------------------------------------------------------------------
 Public Sub AjustarGraficos()
     Static ocupado As Boolean

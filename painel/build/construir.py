@@ -29,8 +29,10 @@ ABAS = {"Painel": "shPainel", "Estatísticas": "shEstatisticas", "Log": "shLog",
         "Config": "shConfig", "Dados": "shDados", "DadosEmb": "shDadosEmb", "Calc": "shCalc", "M": "shM",
         "Carga": "shCarga"}
 CODIGO_PAINEL = (
-    "' Ao recalcular o Painel (filtros, segmentação ou dados novos), ajusta o tamanho das séries dos gráficos.\n"
-    "Option Explicit\n\nPrivate Sub Worksheet_Calculate()\n    AjustarGraficos\nEnd Sub\n")
+    "' Quando um filtro do Painel muda (datas, produto ou parâmetro), ajusta o tamanho das séries dos gráficos.\n"
+    "' (Worksheet_Change só dispara por ação do usuário, nunca durante a abertura do arquivo.)\n"
+    "Option Explicit\n\nPrivate Sub Worksheet_Change(ByVal Target As Range)\n"
+    "    If Not Intersect(Target, Me.Range(\"I5:Z5\")) Is Nothing Then AjustarGraficos\nEnd Sub\n")
 RAIZ = os.path.dirname(AQUI)
 
 # ------------------------------------------------------------------ paleta (kit visual Samarco)
@@ -811,8 +813,8 @@ class Painel:
         top = par[0] if par else None
         emp = [p for p in par[1:] if top and p[1] == top[1]]
         L.append(('IF(kFora=0,"Nenhum resultado fora dos limites no período.","Parâmetro com mais desvios: "&'
-                  'INDEX(Calc!$A$2#,1,1)&" ("&INDEX(Calc!$B$2#,1,1)&" ocorrência(s) de "&kFora&" resultado(s) fora)"&'
-                  'IF(INDEX(Calc!$B$2#,2,1)=INDEX(Calc!$B$2#,1,1),", empatado com "&INDEX(Calc!$A$2#,2,1),"")&".")',
+                  'INDEX(Calc!$A$2#,1,1)&" ("&INDEX(Calc!$A$2#,1,2)&" ocorrência(s) de "&kFora&" resultado(s) fora)"&'
+                  'IF(INDEX(Calc!$A$2#,2,2)=INDEX(Calc!$A$2#,1,2),", empatado com "&INDEX(Calc!$A$2#,2,1),"")&".")',
                   ("Nenhum resultado fora dos limites no período." if not top else
                    f"Parâmetro com mais desvios: {top[0]} ({top[1]} ocorrência(s) de {R['fora']} resultado(s) fora)"
                    + (f", empatado com {emp[0][0]}" if emp else "") + ".")))
