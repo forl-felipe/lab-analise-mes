@@ -1,0 +1,709 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//cobertura-ubu//lineup//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Line-up Ubu – Cobertura
+X-WR-TIMEZONE:America/Sao_Paulo
+BEGIN:VEVENT
+UID:cobertura-supervisor-2026-12@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART;VALUE=DATE:20261205
+DTEND;VALUE=DATE:20261214
+SUMMARY:🟦 Cobertura do supervisor (05–13/12)
+DESCRIPTION:Período de cobertura. Guia de limites: guia_embarque.html.\n\n
+ Regras-chave:\n• Embarque: O limite de embarque vale para o fechamento d
+ o embarque. Se um parâmetro fechar fora\, é anomalia.\n• Igual ao limi
+ te: Valor igual ao limite está dentro. Só é fora o que for “menor que
+ ” ou “maior que”.\n• Pelotização (GPU): Fe\, SiO₂\, CaO\, B2\,
+  P\, compressões\, tamboramento e finos: até 3 valores consecutivos fora
+  está sob controle. O 4º consecutivo é evento de qualidade.\n• Mina /
+  Concentrador: PPCc\, Pc\, SiO₂\, +100#\, -325#\, SE e sólidos: até 2 
+ consecutivos fora. O 3º é evento.\n• Mineroduto: pH do batch: alvo 11\
+ ,50\, mín 11\,30\, máx 11\,90. Cal/geocálcio: média diária mín 700 g
+ /tms (alvo 900). Atenção: o item 5 do POP diz que o evento é no 8º val
+ or consecutivo e o item 10.3 diz que é no 6º.\n• IPP: Faixa 1: menos d
+ e 0\,84 desvio-padrão do alvo. Faixa 2: entre 0\,84 e 1\,65 desvio-padrã
+ o. IPP abaixo de 90% dispara alerta.\n• Incorporação: Com incorporaç
+ ão de terceiros ou interna\, o alvo e o limite de SiO₂ do concentrado p
+ odem cair 0\,10 p.p.
+LOCATION:Porto de Ubu – Anchieta/ES
+END:VEVENT
+BEGIN:VEVENT
+UID:pan-hope-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261204T193000Z
+DTEND:20261206T042100Z
+SUMMARY:🚢 PAN HOPE · PBF/STD 169\,2 kt (Hyundai Steel)
+DESCRIPTION:PAN HOPE · Hyundai Steel · 169\,2 kt PBF/STD\nStatus (line-up
+  04/12/2026 ~05:00): FUNDEADO · Pendências: —\nLOA 291\,80 m · Boca 4
+ 5\,00 m · Laydays 01/12 – 10/12\n\nChegada: qui 03/12 08:30\nAtracaçã
+ o: sex 04/12 16:30\nInício operação: sex 04/12 17:00\nTérmino operaç
+ ão: sáb 05/12 23:00\nDesatracação: dom 06/12 01:21\n\n⚠️ PONTOS DO
+  NAVIO\n• Maior carga de PBF/STD do período. O embarque começa na vés
+ pera da cobertura e fecha no seu primeiro dia (05/12\, 23:00).\n• Pegue 
+ na passagem de bastão a média parcial dos porões e a projeção de fech
+ amento\, principalmente B2 e tamboramento.\n• Logo em seguida vem a Blue
+  Bosporus (PDR/STD). Atenção à troca de produto e à segregação no p
+ átio e no carregador.\n\n⚠️ PONTOS DO PRODUTO PBF/STD\n• B2 mín 0\
+ ,75 com alvo 0\,80: folga de 0\,05. A basicidade é o ponto crítico.\n•
+  Tamboramento mín 93\,1 com alvo 93\,2: folga de 0\,1.\n• Fe mín 65\,4
+ 0 · SiO₂ máx 3\,00 · P máx 0\,070.\n• Não confundir com a PBF/MB4
+ 5: B2 alvo 0\,80 aqui x 0\,45 (máx 0\,55) lá. Atenção a pilha e transi
+ ção.\n\nLIMITES DE EMBARQUE (GPO)\, valem no fechamento\n• Fe (%): mí
+ n 65\,40 | alvo 66\,20 | máx –\n• SiO₂ (%): mín – | alvo 2\,30 |
+  máx 3\,00\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• B2: mín
+  0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,1 | alvo 93
+ \,2 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 240 | alvo 250 | máx
+  –\n• CCS 16+12\,5 (kgf/pel.): mín 260 | alvo 265 | máx –\n• Fin
+ os (%): mín – | alvo 1\,50 | máx 2\,50\n• Umidade (%): mín – | al
+ vo 1\,80 | máx 2\,80\n\nFonte: POP SMIN-POP-GEA-001 rev.13. Os horários 
+ são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca PAN HOPE (PBF/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:PAN HOPE atraca em 2 h. Revisar limites PBF/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pan-hope-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261206T013000Z
+DTEND:20261206T020000Z
+SUMMARY:🔒 Fechamento PAN HOPE (PBF/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: sáb 05/12 23:00.\nO limit
+ e de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%)
+ : mín 65\,40 | alvo 66\,20 | máx –\n• SiO₂ (%): mín – | alvo 2\
+ ,30 | máx 3\,00\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• B2:
+  mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,1 | al
+ vo 93\,2 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 240 | alvo 250 |
+  máx –\n• CCS 16+12\,5 (kgf/pel.): mín 260 | alvo 265 | máx –\n
+ • Finos (%): mín – | alvo 1\,50 | máx 2\,50\n• Umidade (%): mín 
+ – | alvo 1\,80 | máx 2\,80
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar PAN HOPE. Projetar a média final x lim
+ ites PBF/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:blue-bosporus-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261206T060000Z
+DTEND:20261206T210000Z
+SUMMARY:🚢 BLUE BOSPORUS · PDR/STD 45\,9 kt (Siderca)
+DESCRIPTION:BLUE BOSPORUS · Siderca · 45\,9 kt PDR/STD\nStatus (line-up 0
+ 4/12/2026 ~05:00): FUNDEADO · Pendências: —\nLOA 225\,00 m · Boca 32\
+ ,00 m · Laydays 28/11 – 07/12\n\nChegada: dom 29/11 08:54\nAtracação:
+  dom 06/12 03:00\nInício operação: dom 06/12 03:30\nTérmino operação
+ : dom 06/12 16:30\nDesatracação: dom 06/12 18:00\n\n⚠️ PONTOS DO NAV
+ IO\n• Fundeado desde 29/11\, com laydays até 07/12: tem pressão de pra
+ zo.\n• Primeiro PDR/STD logo depois do PBF/STD da Pan Hope. Embarque cur
+ to (13 h) começando de madrugada.\n\n⚠️ PONTOS DO PRODUTO PDR/STD\n
+ • Fe mín 67\,00 com alvo 67\,22: folga de só 0\,22 p.p. É o químico 
+ mais apertado.\n• Tamboramento mín 93\,2 com alvo 93\,3: folga de 0\,1.
+  Faixa 1 e faixa 2 são iguais (93\,2–93\,4)\, então qualquer queda já
+  preocupa.\n• CaO mín 0\,75 (alvo 0\,80): acompanhar a dosagem de calc
+ ário.\n• SiO₂ do embarque sai acima do produzido por causa do coating
+  (alvo 1\,87 no embarque x 1\,80 no forno). Máx 2\,18.\n• CLI 850 °C (
+ máx 13) e CLI 950 °C (máx 32) só existem no embarque.\n• CCS 16+12\,
+ 5 mín 275 (alvo 285): folga de 10 kgf.\n• Coating de serpentinito + ben
+ tonita ou bauxita + bentonita até 3\,3 kg/t\, salvo se o cliente pediu se
+ m coating.\n• Produção só com coque (ou coque + moinha) e aglomerante
+  orgânico.\n\nLIMITES DE EMBARQUE (GPO)\, valem no fechamento\n• Fe (%)
+ : mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\
+ ,87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO
+  (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2
+  | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 
+ 260 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx 
+ –\n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mí
+ n – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 |
+  máx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32\n\nFonte: POP 
+ SMIN-POP-GEA-001 rev.13. Os horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca BLUE BOSPORUS (PDR/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:BLUE BOSPORUS atraca em 2 h. Revisar limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:blue-bosporus-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261206T190000Z
+DTEND:20261206T193000Z
+SUMMARY:🔒 Fechamento BLUE BOSPORUS (PDR/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: dom 06/12 16:30.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
+ 87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
+ (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 
+ | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 2
+ 60 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –
+ \n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín 
+ – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | m
+ áx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar BLUE BOSPORUS. Projetar a média final 
+ x limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chrisea-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261206T230000Z
+DTEND:20261207T110000Z
+SUMMARY:🚢 CHRISEA · PDR/STD 39\,5 kt (Acindar)
+DESCRIPTION:CHRISEA · Acindar · 39\,5 kt PDR/STD\nStatus (line-up 04/12/2
+ 026 ~05:00): ANUNCIADO · Pendências: ETA fora de laydays\, Aguardando li
+ beração de autoridades\nLOA 224\,98 m · Boca 32\,26 m · Laydays 26/11 
+ – 05/12\n\nChegada: dom 06/12 19:00\nAtracação: dom 06/12 20:00\nIníc
+ io operação: dom 06/12 20:30\nTérmino operação: seg 07/12 06:30\nDesa
+ tracação: seg 07/12 08:00\n\n⚠️ PONTOS DO NAVIO\n• ETA fora dos la
+ ydays e aguardando liberação de autoridades: a data pode mudar.\n• Ope
+ ração noturna\, com fechamento às 06:30 de 07/12.\n\n⚠️ PONTOS DO P
+ RODUTO PDR/STD\n• Fe mín 67\,00 com alvo 67\,22: folga de só 0\,22 p.p
+ . É o químico mais apertado.\n• Tamboramento mín 93\,2 com alvo 93\,3
+ : folga de 0\,1. Faixa 1 e faixa 2 são iguais (93\,2–93\,4)\, então qu
+ alquer queda já preocupa.\n• CaO mín 0\,75 (alvo 0\,80): acompanhar a 
+ dosagem de calcário.\n• SiO₂ do embarque sai acima do produzido por c
+ ausa do coating (alvo 1\,87 no embarque x 1\,80 no forno). Máx 2\,18.\n
+ • CLI 850 °C (máx 13) e CLI 950 °C (máx 32) só existem no embarque.
+ \n• CCS 16+12\,5 mín 275 (alvo 285): folga de 10 kgf.\n• Coating de s
+ erpentinito + bentonita ou bauxita + bentonita até 3\,3 kg/t\, salvo se o
+  cliente pediu sem coating.\n• Produção só com coque (ou coque + moin
+ ha) e aglomerante orgânico.\n\nLIMITES DE EMBARQUE (GPO)\, valem no fecha
+ mento\n• Fe (%): mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): m
+ ín – | alvo 1\,87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | má
+ x 0\,070\n• CaO (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamborament
+ o (%): mín 93\,2 | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.):
+  mín 245 | alvo 260 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | a
+ lvo 285 | máx –\n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• U
+ midade (%): mín – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín 
+ – | alvo 9\,5 | máx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 
+ 32\n\nFonte: POP SMIN-POP-GEA-001 rev.13. Os horários são previsão da l
+ ine-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca CHRISEA (PDR/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:CHRISEA atraca em 2 h. Revisar limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chrisea-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261207T090000Z
+DTEND:20261207T093000Z
+SUMMARY:🔒 Fechamento CHRISEA (PDR/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: seg 07/12 06:30.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
+ 87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
+ (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 
+ | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 2
+ 60 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –
+ \n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín 
+ – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | m
+ áx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar CHRISEA. Projetar a média final x limi
+ tes PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:clarabelle-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261208T163000Z
+DTEND:20261208T233000Z
+SUMMARY:🚢 CLARABELLE · PFN/STD 15\,0 kt (Vibrantz Minerals)
+DESCRIPTION:CLARABELLE · Vibrantz Minerals · 15\,0 kt PFN/STD\nStatus (li
+ ne-up 04/12/2026 ~05:00): ANUNCIADO · Pendências: Aguardando liberação
+  de autoridades\nLOA 179\,97 m · Boca 30\,04 m · Laydays 05/12 – 14/12
+ \n\nChegada: ter 08/12 12:00\nAtracação: ter 08/12 13:30\nInício opera
+ ção: ter 08/12 14:00\nTérmino operação: ter 08/12 19:00\nDesatracaç
+ ão: ter 08/12 20:30\n\n⚠️ PONTOS DO NAVIO\n• Único pellet feed do 
+ período e de outra família de limites: veja a ficha PFN.\n• O ponto cr
+ ítico é a umidade x TML. Confirme o TML do lote e a umidade do material 
+ antes de atracar.\n• Operação curta (5 h) e navio pequeno: não sobra 
+ tempo para corrigir nada durante o embarque.\n\n⚠️ PONTOS DO PRODUTO P
+ FN/STD\n• UMIDADE x TML: o limite é o TML do material\, medido em labor
+ atório. A capabilidade média é 10\,94%\, acima da faixa de 10\,50–10\
+ ,70% sugerida pelo Marketing Técnico para evitar problemas de manuseio.\n
+ • O desidratante ainda está em homologação. Vale confirmar se será u
+ sado.\n• SiO₂ máx 2\,20 · Fe mín 65\,17 · PPC máx 3\,90 · S máx
+  0\,025.\n• Superfície específica máx 2100 cm²/g · -325# mín 85%.\
+ n\nLIMITES DE EMBARQUE (GPO)\, valem no fechamento\n• Fe (%): mín 65\,1
+ 7 | alvo – | máx –\n• SiO₂ (%): mín – | alvo – | máx 2\,20\
+ n• P (%): mín – | alvo – | máx 0\,070\n• S (%): mín – | alvo 
+ – | máx 0\,025\n• PPC (%): mín – | alvo – | máx 3\,90\n• Umid
+ ade (%): mín – | alvo – | máx TML*\n• Superfície específica (cm
+ ²/g): mín – | alvo – | máx 2100\n• -325# (%): mín 85 | alvo – 
+ | máx –\n\nFonte: POP SMIN-POP-GEA-001 rev.13. Os horários são previs
+ ão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca CLARABELLE (PFN/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:CLARABELLE atraca em 2 h. Revisar limites PFN/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:clarabelle-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261208T213000Z
+DTEND:20261208T220000Z
+SUMMARY:🔒 Fechamento CLARABELLE (PFN/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: ter 08/12 19:00.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 65\,17 | alvo – | máx –\n• SiO₂ (%): mín – | alvo – | 
+ máx 2\,20\n• P (%): mín – | alvo – | máx 0\,070\n• S (%): mín 
+ – | alvo – | máx 0\,025\n• PPC (%): mín – | alvo – | máx 3\,9
+ 0\n• Umidade (%): mín – | alvo – | máx TML*\n• Superfície espec
+ ífica (cm²/g): mín – | alvo – | máx 2100\n• -325# (%): mín 85 |
+  alvo – | máx –
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar CLARABELLE. Projetar a média final x l
+ imites PFN/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:penglai-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261209T190000Z
+DTEND:20261210T150000Z
+SUMMARY:🚢 PENGLAI · PDR/STD 81\,7 kt (Nu-Iron)
+DESCRIPTION:PENGLAI · Nu-Iron · 81\,7 kt PDR/STD\nStatus (line-up 04/12/2
+ 026 ~05:00): ANUNCIADO · Pendências: Aguardando liberação de autoridad
+ es\nLOA 228\,90 m · Boca 32\,31 m · Laydays 01/12 – 10/12\n\nChegada: 
+ qua 09/12 14:00\nAtracação: qua 09/12 16:00\nInício operação: qua 09/
+ 12 16:30\nTérmino operação: qui 10/12 10:30\nDesatracação: qui 10/12 
+ 12:00\n\n⚠️ PONTOS DO NAVIO\n• 81\,7 kt de PDR/STD\, aguardando libe
+ ração de autoridades.\n• Laydays terminam em 10/12\, o mesmo dia do fe
+ chamento.\n\n⚠️ PONTOS DO PRODUTO PDR/STD\n• Fe mín 67\,00 com alvo
+  67\,22: folga de só 0\,22 p.p. É o químico mais apertado.\n• Tambora
+ mento mín 93\,2 com alvo 93\,3: folga de 0\,1. Faixa 1 e faixa 2 são igu
+ ais (93\,2–93\,4)\, então qualquer queda já preocupa.\n• CaO mín 0\
+ ,75 (alvo 0\,80): acompanhar a dosagem de calcário.\n• SiO₂ do embarq
+ ue sai acima do produzido por causa do coating (alvo 1\,87 no embarque x 1
+ \,80 no forno). Máx 2\,18.\n• CLI 850 °C (máx 13) e CLI 950 °C (máx
+  32) só existem no embarque.\n• CCS 16+12\,5 mín 275 (alvo 285): folga
+  de 10 kgf.\n• Coating de serpentinito + bentonita ou bauxita + bentonit
+ a até 3\,3 kg/t\, salvo se o cliente pediu sem coating.\n• Produção s
+ ó com coque (ou coque + moinha) e aglomerante orgânico.\n\nLIMITES DE EM
+ BARQUE (GPO)\, valem no fechamento\n• Fe (%): mín 67\,00 | alvo 67\,22 
+ | máx –\n• SiO₂ (%): mín – | alvo 1\,87 | máx 2\,18\n• P (%):
+  mín – | alvo 0\,065 | máx 0\,070\n• CaO (%): mín 0\,75 | alvo 0\,8
+ 0 | máx –\n• Tamboramento (%): mín 93\,2 | alvo 93\,3 | máx –\n
+ • CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 260 | máx –\n• CCS 16
+ +12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –\n• Finos (%): mín –
+  | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín – | alvo 1\,8 | máx 2\,
+ 8\n• CLI 850 °C (%): mín – | alvo 9\,5 | máx 13\n• CLI 950 °C (%
+ ): mín – | alvo 18 | máx 32\n\nFonte: POP SMIN-POP-GEA-001 rev.13. Os 
+ horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca PENGLAI (PDR/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:PENGLAI atraca em 2 h. Revisar limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:penglai-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261210T130000Z
+DTEND:20261210T133000Z
+SUMMARY:🔒 Fechamento PENGLAI (PDR/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: qui 10/12 10:30.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
+ 87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
+ (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 
+ | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 2
+ 60 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –
+ \n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín 
+ – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | m
+ áx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar PENGLAI. Projetar a média final x limi
+ tes PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eastern-zinnia-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261212T113000Z
+DTEND:20261213T093000Z
+SUMMARY:🚢 EASTERN ZINNIA · PDR/STD 46\,8 kt (Siderca)
+DESCRIPTION:EASTERN ZINNIA · Siderca · 46\,8 kt PDR/STD\nStatus (line-up 
+ 04/12/2026 ~05:00): ANUNCIADO · Pendências: Aguardando liberação de au
+ toridades\, Aguardando liberação comercial/financeira\nLOA 230\,00 m · 
+ Boca 32\,00 m · Laydays 10/12 – 19/12\n\nChegada: sáb 12/12 07:00\nAtr
+ acação: sáb 12/12 08:30\nInício operação: sáb 12/12 09:00\nTérmino
+  operação: dom 13/12 05:00\nDesatracação: dom 13/12 06:30\n\n⚠️ PO
+ NTOS DO NAVIO\n• Aguardando autoridades e liberação comercial/financei
+ ra: é o navio mais incerto da semana.\n• Fecha em 13/12\, 05:00\, no ú
+ ltimo dia da cobertura.\n\n⚠️ PONTOS DO PRODUTO PDR/STD\n• Fe mín 6
+ 7\,00 com alvo 67\,22: folga de só 0\,22 p.p. É o químico mais apertado
+ .\n• Tamboramento mín 93\,2 com alvo 93\,3: folga de 0\,1. Faixa 1 e fa
+ ixa 2 são iguais (93\,2–93\,4)\, então qualquer queda já preocupa.\n
+ • CaO mín 0\,75 (alvo 0\,80): acompanhar a dosagem de calcário.\n• S
+ iO₂ do embarque sai acima do produzido por causa do coating (alvo 1\,87 
+ no embarque x 1\,80 no forno). Máx 2\,18.\n• CLI 850 °C (máx 13) e CL
+ I 950 °C (máx 32) só existem no embarque.\n• CCS 16+12\,5 mín 275 (a
+ lvo 285): folga de 10 kgf.\n• Coating de serpentinito + bentonita ou bau
+ xita + bentonita até 3\,3 kg/t\, salvo se o cliente pediu sem coating.\n
+ • Produção só com coque (ou coque + moinha) e aglomerante orgânico.\
+ n\nLIMITES DE EMBARQUE (GPO)\, valem no fechamento\n• Fe (%): mín 67\,0
+ 0 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,87 | máx 2
+ \,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO (%): mín 0
+ \,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 | alvo 93\,
+ 3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 260 | máx 
+ –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –\n• Fino
+ s (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín – | alvo 
+ 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | máx 13\n•
+  CLI 950 °C (%): mín – | alvo 18 | máx 32\n\nFonte: POP SMIN-POP-GEA-
+ 001 rev.13. Os horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca EASTERN ZINNIA (PDR/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:EASTERN ZINNIA atraca em 2 h. Revisar limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eastern-zinnia-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261213T073000Z
+DTEND:20261213T080000Z
+SUMMARY:🔒 Fechamento EASTERN ZINNIA (PDR/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: dom 13/12 05:00.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
+ 87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
+ (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 
+ | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 2
+ 60 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –
+ \n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín 
+ – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | m
+ áx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar EASTERN ZINNIA. Projetar a média final
+  x limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:maran-virtue-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261214T130000Z
+DTEND:20261215T210000Z
+SUMMARY:🚢 MARAN VIRTUE · PDR/STD 154\,3 kt (Green Steel)
+DESCRIPTION:MARAN VIRTUE · Green Steel · 154\,3 kt PDR/STD\nStatus (line-
+ up 04/12/2026 ~05:00): ANUNCIADO · Pendências: Aguardando liberação de
+  autoridades\nLOA 292\,00 m · Boca 45\,00 m · Laydays 12/12 – 21/12\n\
+ nChegada: seg 14/12 08:00\nAtracação: seg 14/12 10:00\nInício operaçã
+ o: seg 14/12 10:30\nTérmino operação: ter 15/12 16:30\nDesatracação: 
+ ter 15/12 18:00\n\n⚠️ PONTOS DO NAVIO\n• Embarca depois do retorno d
+ o supervisor\, mas a pilha de 154 kt é formada durante a cobertura.\n• 
+ Deixe registrada na passagem de volta a qualidade da pilha (Fe\, tamborame
+ nto\, CaO).\n\n⚠️ PONTOS DO PRODUTO PDR/STD\n• Fe mín 67\,00 com al
+ vo 67\,22: folga de só 0\,22 p.p. É o químico mais apertado.\n• Tambo
+ ramento mín 93\,2 com alvo 93\,3: folga de 0\,1. Faixa 1 e faixa 2 são i
+ guais (93\,2–93\,4)\, então qualquer queda já preocupa.\n• CaO mín 
+ 0\,75 (alvo 0\,80): acompanhar a dosagem de calcário.\n• SiO₂ do emba
+ rque sai acima do produzido por causa do coating (alvo 1\,87 no embarque x
+  1\,80 no forno). Máx 2\,18.\n• CLI 850 °C (máx 13) e CLI 950 °C (m
+ áx 32) só existem no embarque.\n• CCS 16+12\,5 mín 275 (alvo 285): fo
+ lga de 10 kgf.\n• Coating de serpentinito + bentonita ou bauxita + bento
+ nita até 3\,3 kg/t\, salvo se o cliente pediu sem coating.\n• Produçã
+ o só com coque (ou coque + moinha) e aglomerante orgânico.\n\nLIMITES DE
+  EMBARQUE (GPO)\, valem no fechamento\n• Fe (%): mín 67\,00 | alvo 67\,
+ 22 | máx –\n• SiO₂ (%): mín – | alvo 1\,87 | máx 2\,18\n• P (
+ %): mín – | alvo 0\,065 | máx 0\,070\n• CaO (%): mín 0\,75 | alvo 0
+ \,80 | máx –\n• Tamboramento (%): mín 93\,2 | alvo 93\,3 | máx –\
+ n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 260 | máx –\n• CCS 1
+ 6+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –\n• Finos (%): mín 
+ – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín – | alvo 1\,8 | máx 
+ 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | máx 13\n• CLI 950 °C
+  (%): mín – | alvo 18 | máx 32\n\nFonte: POP SMIN-POP-GEA-001 rev.13. 
+ Os horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca MARAN VIRTUE (PDR/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:MARAN VIRTUE atraca em 2 h. Revisar limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:maran-virtue-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261215T190000Z
+DTEND:20261215T193000Z
+SUMMARY:🔒 Fechamento MARAN VIRTUE (PDR/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: ter 15/12 16:30.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
+ 87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
+ (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 
+ | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 2
+ 60 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –
+ \n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín 
+ – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | m
+ áx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar MARAN VIRTUE. Projetar a média final x
+  limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ultra-serval-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261218T040000Z
+DTEND:20261218T200000Z
+SUMMARY:🔭 ULTRA SERVAL · PDR/STD 75\,0 kt (Nucor)
+DESCRIPTION:ULTRA SERVAL · Nucor · 75\,0 kt PDR/STD\nStatus (line-up 04/1
+ 2/2026 ~05:00): ANUNCIADO · Pendências: Aguardando liberação de autori
+ dades\, Aguardando liberação comercial/financeira\nLOA 228\,94 m · Boca
+  32\,24 m · Laydays 18/12 – 27/12\n\nChegada: qui 17/12 12:00\nAtracaç
+ ão: sex 18/12 01:00\nInício operação: sex 18/12 01:30\nTérmino opera
+ ção: sex 18/12 15:30\nDesatracação: sex 18/12 17:00\n\n⚠️ PONTOS D
+ O NAVIO\n• No radar\, depois da cobertura.\n\n⚠️ PONTOS DO PRODUTO P
+ DR/STD\n• Fe mín 67\,00 com alvo 67\,22: folga de só 0\,22 p.p. É o q
+ uímico mais apertado.\n• Tamboramento mín 93\,2 com alvo 93\,3: folga 
+ de 0\,1. Faixa 1 e faixa 2 são iguais (93\,2–93\,4)\, então qualquer q
+ ueda já preocupa.\n• CaO mín 0\,75 (alvo 0\,80): acompanhar a dosagem 
+ de calcário.\n• SiO₂ do embarque sai acima do produzido por causa do 
+ coating (alvo 1\,87 no embarque x 1\,80 no forno). Máx 2\,18.\n• CLI 85
+ 0 °C (máx 13) e CLI 950 °C (máx 32) só existem no embarque.\n• CCS 
+ 16+12\,5 mín 275 (alvo 285): folga de 10 kgf.\n• Coating de serpentinit
+ o + bentonita ou bauxita + bentonita até 3\,3 kg/t\, salvo se o cliente p
+ ediu sem coating.\n• Produção só com coque (ou coque + moinha) e aglo
+ merante orgânico.\n\nLIMITES DE EMBARQUE (GPO)\, valem no fechamento\n•
+  Fe (%): mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | 
+ alvo 1\,87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n
+ • CaO (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mí
+ n 93\,2 | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 
+ | alvo 260 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | 
+ máx –\n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%)
+ : mín – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9
+ \,5 | máx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32\n\nFonte:
+  POP SMIN-POP-GEA-001 rev.13. Os horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca ULTRA SERVAL (PDR/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:ULTRA SERVAL atraca em 2 h. Revisar limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ultra-serval-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261218T180000Z
+DTEND:20261218T183000Z
+SUMMARY:🔒 Fechamento ULTRA SERVAL (PDR/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: sex 18/12 15:30.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
+ 87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
+ (%): mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,2 
+ | alvo 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 245 | alvo 2
+ 60 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 275 | alvo 285 | máx –
+ \n• Finos (%): mín – | alvo 1\,5 | máx 2\,2\n• Umidade (%): mín 
+ – | alvo 1\,8 | máx 2\,8\n• CLI 850 °C (%): mín – | alvo 9\,5 | m
+ áx 13\n• CLI 950 °C (%): mín – | alvo 18 | máx 32
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar ULTRA SERVAL. Projetar a média final x
+  limites PDR/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:yh-odyssey-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261218T223000Z
+DTEND:20261220T152100Z
+SUMMARY:🔭 YH ODYSSEY · PBF/STD 180\,0 kt (POSCO)
+DESCRIPTION:YH ODYSSEY · POSCO · 180\,0 kt PBF/STD\nStatus (line-up 04/12
+ /2026 ~05:00): ANUNCIADO · Pendências: Aguardando liberação de autorid
+ ades\, Aguardando liberação comercial/financeira\nLOA 291\,80 m · Boca 
+ 45\,00 m · Laydays 18/12 – 27/12\n\nChegada: sex 18/12 10:00\nAtracaç
+ ão: sex 18/12 19:30\nInício operação: sex 18/12 20:00\nTérmino opera
+ ção: dom 20/12 08:00\nDesatracação: dom 20/12 12:21\n\n⚠️ PONTOS D
+ O NAVIO\n• 180 kt de PBF/STD\, que exige campanha de concentrado CHS. A 
+ formação de pilha provavelmente começa durante a cobertura: confirmar c
+ om o PCP quando a campanha muda de CNS para CHS.\n\n⚠️ PONTOS DO PRODU
+ TO PBF/STD\n• B2 mín 0\,75 com alvo 0\,80: folga de 0\,05. A basicidade
+  é o ponto crítico.\n• Tamboramento mín 93\,1 com alvo 93\,2: folga d
+ e 0\,1.\n• Fe mín 65\,40 · SiO₂ máx 3\,00 · P máx 0\,070.\n• N
+ ão confundir com a PBF/MB45: B2 alvo 0\,80 aqui x 0\,45 (máx 0\,55) lá.
+  Atenção a pilha e transição.\n\nLIMITES DE EMBARQUE (GPO)\, valem no 
+ fechamento\n• Fe (%): mín 65\,40 | alvo 66\,20 | máx –\n• SiO₂ (
+ %): mín – | alvo 2\,30 | máx 3\,00\n• P (%): mín – | alvo 0\,065 
+ | máx 0\,070\n• B2: mín 0\,75 | alvo 0\,80 | máx –\n• Tamborament
+ o (%): mín 93\,1 | alvo 93\,2 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.):
+  mín 240 | alvo 250 | máx –\n• CCS 16+12\,5 (kgf/pel.): mín 260 | a
+ lvo 265 | máx –\n• Finos (%): mín – | alvo 1\,50 | máx 2\,50\n•
+  Umidade (%): mín – | alvo 1\,80 | máx 2\,80\n\nFonte: POP SMIN-POP-GE
+ A-001 rev.13. Os horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca YH ODYSSEY (PBF/STD)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:YH ODYSSEY atraca em 2 h. Revisar limites PBF/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:yh-odyssey-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261220T103000Z
+DTEND:20261220T110000Z
+SUMMARY:🔒 Fechamento YH ODYSSEY (PBF/STD): conferir limites
+DESCRIPTION:Previsão de término da operação: dom 20/12 08:00.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 65\,40 | alvo 66\,20 | máx –\n• SiO₂ (%): mín – | alvo 2\,
+ 30 | máx 3\,00\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• B2: 
+ mín 0\,75 | alvo 0\,80 | máx –\n• Tamboramento (%): mín 93\,1 | alv
+ o 93\,2 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 240 | alvo 250 | 
+ máx –\n• CCS 16+12\,5 (kgf/pel.): mín 260 | alvo 265 | máx –\n•
+  Finos (%): mín – | alvo 1\,50 | máx 2\,50\n• Umidade (%): mín – 
+ | alvo 1\,80 | máx 2\,80
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar YH ODYSSEY. Projetar a média final x l
+ imites PBF/STD
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:adriana-rose-operacao@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261220T170000Z
+DTEND:20261221T090000Z
+SUMMARY:🔭 ADRIANA ROSE · PBF/MB45 75\,0 kt (AM Gent)
+DESCRIPTION:ADRIANA ROSE · AM Gent · 75\,0 kt PBF/MB45\nStatus (line-up 0
+ 4/12/2026 ~05:00): ANUNCIADO · Pendências: ETA fora de laydays\, Aguarda
+ ndo liberação de autoridades\, Aguardando liberação comercial/financei
+ ra\nLOA 228\,99 m · Boca 32\,30 m · Laydays 02/12 – 11/12\n\nChegada: 
+ sáb 19/12 12:00\nAtracação: dom 20/12 14:00\nInício operação: dom 20
+ /12 14:30\nTérmino operação: seg 21/12 04:30\nDesatracação: seg 21/12
+  06:00\n\n⚠️ PONTOS DO NAVIO\n• ETA muito fora dos laydays (02–11/
+ 12).\n• MB45 vem logo depois do PBF/STD da YH Odyssey. O B2 máx é 0\,5
+ 5 contra alvo 0\,80 da PBF/STD\, então a transição exige cuidado.\n\n
+ ⚠️ PONTOS DO PRODUTO PBF/MB45\n• B2 MÁXIMO de 0\,55 (alvo 0\,45): 
+ é o inverso da PBF/STD. Uma transição de PBF/STD para MB45 pode estoura
+ r o B2.\n• Valores novos na rev. 13: Fe mín de embarque subiu de 65\,50
+  para 66\,10 e SiO₂ máx caiu de 3\,25 para 3\,00. Cuidado com planilhas
+  antigas.\n• Tamboramento mín 93\,1 (alvo 93\,3).\n\nLIMITES DE EMBARQU
+ E (GPO)\, valem no fechamento\n• Fe (%): mín 66\,10 | alvo 66\,80 | má
+ x –\n• SiO₂ (%): mín – | alvo 2\,20 | máx 3\,00\n• P (%): mín
+  – | alvo 0\,065 | máx 0\,070\n• B2: mín – | alvo 0\,45 | máx 0\,
+ 55\n• Tamboramento (%): mín 93\,1 | alvo 93\,3 | máx –\n• CCS 12\,
+ 5+10\,0 (kgf/pel.): mín 240 | alvo 250 | máx –\n• CCS 16+12\,5 (kgf/
+ pel.): mín 260 | alvo 265 | máx –\n• Finos (%): mín – | alvo 1\,5
+ 0 | máx 2\,50\n• Umidade (%): mín – | alvo 1\,80 | máx 2\,80\n\nFon
+ te: POP SMIN-POP-GEA-001 rev.13. Os horários são previsão da line-up.
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:Amanhã atraca ADRIANA ROSE (PBF/MB45)
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:ADRIANA ROSE atraca em 2 h. Revisar limites PBF/MB45
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:adriana-rose-fechamento@cobertura-ubu
+DTSTAMP:20261204T112021Z
+DTSTART:20261221T070000Z
+DTEND:20261221T073000Z
+SUMMARY:🔒 Fechamento ADRIANA ROSE (PBF/MB45): conferir limites
+DESCRIPTION:Previsão de término da operação: seg 21/12 04:30.\nO limite
+  de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
+  mín 66\,10 | alvo 66\,80 | máx –\n• SiO₂ (%): mín – | alvo 2\,
+ 20 | máx 3\,00\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• B2: 
+ mín – | alvo 0\,45 | máx 0\,55\n• Tamboramento (%): mín 93\,1 | alv
+ o 93\,3 | máx –\n• CCS 12\,5+10\,0 (kgf/pel.): mín 240 | alvo 250 | 
+ máx –\n• CCS 16+12\,5 (kgf/pel.): mín 260 | alvo 265 | máx –\n•
+  Finos (%): mín – | alvo 1\,50 | máx 2\,50\n• Umidade (%): mín – 
+ | alvo 1\,80 | máx 2\,80
+LOCATION:Porto de Ubu – Anchieta/ES
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT6H
+DESCRIPTION:Faltam ~6 h para fechar ADRIANA ROSE. Projetar a média final x
+  limites PBF/MB45
+END:VALARM
+END:VEVENT
+END:VCALENDAR
