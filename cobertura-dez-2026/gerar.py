@@ -10,7 +10,7 @@ from html import escape
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-LINEUP_DATA = "04/12/2026 ~14:10"
+LINEUP_DATA = "05/12/2026 ~11:00"
 COBERTURA = ("05/12/2026", "13/12/2026")
 FUSO = timezone(timedelta(hours=-3))  # America/Sao_Paulo (sem horário de verão)
 
@@ -161,11 +161,11 @@ REGRAS = [
 # Line-up (horários locais). Campos de data: "dd/mm/aaaa hh:mm"
 # ---------------------------------------------------------------------------
 NAVIOS = [
-    dict(navio="PAN HOPE", status="FUNDEADO", cliente="Hyundai Steel", carga=169180, produto="PBF/STD",
+    dict(navio="PAN HOPE", status="ATRACADO", cliente="Hyundai Steel", carga=169180, produto="PBF/STD",
          loa="291,80", boca="45,00", laydays="01/12 – 10/12", flags=[],
-         chegada="03/12/2026 08:30", atracacao="04/12/2026 18:00", inicio="04/12/2026 19:00",
-         termino="06/12/2026 02:00", desatracacao="06/12/2026 13:19",
-         notas=["Maior carga de PBF/STD do período. O embarque começou na véspera da cobertura e <b>fecha na madrugada de 06/12, às 02:00</b>. Pela line-up anterior, fecharia em 05/12 às 23:00.",
+         chegada="03/12/2026 08:30", atracacao="04/12/2026 18:50", inicio="04/12/2026 20:36",
+         termino="06/12/2026 03:36", desatracacao="06/12/2026 13:19",
+         notas=["Maior carga de PBF/STD do período. O embarque começou na véspera da cobertura e <b>fecha na madrugada de 06/12, às 03:36</b>. A previsão inicial era 05/12 às 23:00.",
                 "Pegue na passagem de bastão a média parcial dos porões e a projeção de fechamento, principalmente B2 e tamboramento.",
                 "Logo em seguida vem a Blue Bosporus (PDR/STD). Atenção à troca de produto e à segregação no pátio e no carregador."]),
     dict(navio="BLUE BOSPORUS", status="FUNDEADO", cliente="Siderca", carga=45900, produto="PDR/STD",
@@ -193,7 +193,7 @@ NAVIOS = [
          termino="10/12/2026 10:30", desatracacao="10/12/2026 12:00",
          notas=["81,7 kt de PDR/STD, aguardando liberação de autoridades.",
                 "Laydays terminam em 10/12, o mesmo dia do fechamento."]),
-    dict(navio="EASTERN ZINNIA", status="ANUNCIADO", cliente="Siderca", carga=46800, produto="PDR/STD",
+    dict(navio="EASTERN ZINNIA", status="ANUNCIADO", cliente="Siderca", carga=46370, produto="PDR/STD",
          loa="230,00", boca="32,00", laydays="10/12 – 19/12", flags=[3],
          chegada="12/12/2026 07:00", atracacao="12/12/2026 08:30", inicio="12/12/2026 09:00",
          termino="13/12/2026 05:00", desatracacao="13/12/2026 06:30",
@@ -201,8 +201,8 @@ NAVIOS = [
                 "Fecha em 13/12, 05:00, no último dia da cobertura."]),
     dict(navio="MARAN VIRTUE", status="ANUNCIADO", cliente="Green Steel", carga=154300, produto="PDR/STD",
          loa="292,00", boca="45,00", laydays="12/12 – 21/12", flags=[3],
-         chegada="14/12/2026 08:00", atracacao="14/12/2026 10:00", inicio="14/12/2026 10:30",
-         termino="15/12/2026 16:30", desatracacao="15/12/2026 18:00",
+         chegada="14/12/2026 12:00", atracacao="14/12/2026 13:30", inicio="14/12/2026 14:00",
+         termino="15/12/2026 20:00", desatracacao="16/12/2026 07:55",
          notas=["Embarca depois do retorno do supervisor, mas a <b>pilha de 154 kt é formada durante a cobertura</b>.",
                 "Deixe registrada na passagem de volta a qualidade da pilha (Fe, tamboramento, CaO)."]),
     dict(navio="ULTRA SERVAL", status="ANUNCIADO", cliente="Nucor", carga=75000, produto="PDR/STD",
@@ -227,7 +227,8 @@ FORA_DO_CALENDARIO = [
     "SARAH H (Ternium México, 63 kt PDR/STD): atracada, com término às 12:36 e desatracação às 14:30 de 04/12. Fecha antes da cobertura.",
     "SCHINOUSA (Beshay Steel, 150 kt PDR/STD, laydays 17–26/12): ex-TBN. Embarque de 23/12 14:30 a 24/12 18:30.",
     "TRIDENT UNITY (Samarco, PETCOKE, berço Leste, 23–24/12): descarga de insumo, não é embarque de pelota.",
-    "Demais TBN (Lisco, AM Gent, Tosyali, Ternium, Nucor, China Steel PBF/SF): laydays a partir de 30/12.",
+    "ULTRA COUGAR (Nucor, 75 kt PDR/STD): ex-TBN, embarque de 04/01 a 05/01/2027.",
+    "Demais TBN (Lisco, AM Gent, Tosyali, Ternium, China Steel PBF/SF): laydays a partir de 30/12.",
 ]
 
 LEGENDA = {1: "ETA fora de laydays", 2: "Restrição p/ atracação noturna",
@@ -452,6 +453,6 @@ document.querySelectorAll('#agenda ~ details.card[data-fim]').forEach(c=>{{const
 
 if __name__ == "__main__":
     gerar_ics()
-    gerar_ics(so={"PAN HOPE", "BLUE BOSPORUS", "CHRISEA"}, arquivo="atualizacao_lineup_04dez_1410.ics")
+    gerar_ics(so={"PAN HOPE", "EASTERN ZINNIA", "MARAN VIRTUE"}, arquivo="atualizacao_lineup_05dez_1100.ics")
     gerar_html()
     print("ok:", ", ".join(p.name for p in AQUI.glob("*") if p.suffix in (".ics", ".html")))

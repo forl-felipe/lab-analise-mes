@@ -7,7 +7,7 @@ X-WR-CALNAME:Line-up Ubu – Cobertura
 X-WR-TIMEZONE:America/Sao_Paulo
 BEGIN:VEVENT
 UID:cobertura-supervisor-2026-12@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART;VALUE=DATE:20261205
 DTEND;VALUE=DATE:20261214
 SUMMARY:🟦 Cobertura do supervisor (05–13/12)
@@ -31,35 +31,34 @@ LOCATION:Porto de Ubu – Anchieta/ES
 END:VEVENT
 BEGIN:VEVENT
 UID:pan-hope-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
-DTSTART:20261204T210000Z
+DTSTAMP:20261205T203922Z
+DTSTART:20261204T215000Z
 DTEND:20261206T161900Z
 SUMMARY:🚢 PAN HOPE · PBF/STD 169\,2 kt (Hyundai Steel)
 DESCRIPTION:PAN HOPE · Hyundai Steel · 169\,2 kt PBF/STD\nStatus (line-up
-  04/12/2026 ~14:10): FUNDEADO · Pendências: —\nLOA 291\,80 m · Boca 4
+  05/12/2026 ~11:00): ATRACADO · Pendências: —\nLOA 291\,80 m · Boca 4
  5\,00 m · Laydays 01/12 – 10/12\n\nChegada: qui 03/12 08:30\nAtracaçã
- o: sex 04/12 18:00\nInício operação: sex 04/12 19:00\nTérmino operaç
- ão: dom 06/12 02:00\nDesatracação: dom 06/12 13:19\n\n⚠️ PONTOS DO 
+ o: sex 04/12 18:50\nInício operação: sex 04/12 20:36\nTérmino operaç
+ ão: dom 06/12 03:36\nDesatracação: dom 06/12 13:19\n\n⚠️ PONTOS DO 
  NAVIO\n• Maior carga de PBF/STD do período. O embarque começou na vés
- pera da cobertura e fecha na madrugada de 06/12\, às 02:00. Pela line-up 
- anterior\, fecharia em 05/12 às 23:00.\n• Pegue na passagem de bastão 
- a média parcial dos porões e a projeção de fechamento\, principalmente
-  B2 e tamboramento.\n• Logo em seguida vem a Blue Bosporus (PDR/STD). At
- enção à troca de produto e à segregação no pátio e no carregador.\n
- \n⚠️ PONTOS DO PRODUTO PBF/STD\n• B2 mín 0\,75 com alvo 0\,80: folg
- a de 0\,05. A basicidade é o ponto crítico.\n• Tamboramento mín 93\,1
-  com alvo 93\,2: folga de 0\,1.\n• Fe mín 65\,40 · SiO₂ máx 3\,00 
- · P máx 0\,070.\n• Não confundir com a PBF/MB45: B2 alvo 0\,80 aqui x
-  0\,45 (máx 0\,55) lá. Atenção a pilha e transição.\n\nLIMITES DE EM
- BARQUE (GPO)\, valem no fechamento\n• Fe (%): mín 65\,40 | alvo 66\,20 
- | máx –\n• SiO₂ (%): mín – | alvo 2\,30 | máx 3\,00\n• P (%):
-  mín – | alvo 0\,065 | máx 0\,070\n• B2: mín 0\,75 | alvo 0\,80 | m
- áx –\n• Tamboramento (%): mín 93\,1 | alvo 93\,2 | máx –\n• CCS
-  12\,5+10\,0 (kgf/pel.): mín 240 | alvo 250 | máx –\n• CCS 16+12\,5 
- (kgf/pel.): mín 260 | alvo 265 | máx –\n• Finos (%): mín – | alvo
-  1\,50 | máx 2\,50\n• Umidade (%): mín – | alvo 1\,80 | máx 2\,80\n
- \nFonte: POP SMIN-POP-GEA-001 rev.13. Os horários são previsão da line-
- up.
+ pera da cobertura e fecha na madrugada de 06/12\, às 03:36. A previsão i
+ nicial era 05/12 às 23:00.\n• Pegue na passagem de bastão a média par
+ cial dos porões e a projeção de fechamento\, principalmente B2 e tambor
+ amento.\n• Logo em seguida vem a Blue Bosporus (PDR/STD). Atenção à t
+ roca de produto e à segregação no pátio e no carregador.\n\n⚠️ PON
+ TOS DO PRODUTO PBF/STD\n• B2 mín 0\,75 com alvo 0\,80: folga de 0\,05. 
+ A basicidade é o ponto crítico.\n• Tamboramento mín 93\,1 com alvo 93
+ \,2: folga de 0\,1.\n• Fe mín 65\,40 · SiO₂ máx 3\,00 · P máx 0\,
+ 070.\n• Não confundir com a PBF/MB45: B2 alvo 0\,80 aqui x 0\,45 (máx 
+ 0\,55) lá. Atenção a pilha e transição.\n\nLIMITES DE EMBARQUE (GPO)\
+ , valem no fechamento\n• Fe (%): mín 65\,40 | alvo 66\,20 | máx –\n
+ • SiO₂ (%): mín – | alvo 2\,30 | máx 3\,00\n• P (%): mín – | 
+ alvo 0\,065 | máx 0\,070\n• B2: mín 0\,75 | alvo 0\,80 | máx –\n•
+  Tamboramento (%): mín 93\,1 | alvo 93\,2 | máx –\n• CCS 12\,5+10\,0
+  (kgf/pel.): mín 240 | alvo 250 | máx –\n• CCS 16+12\,5 (kgf/pel.): 
+ mín 260 | alvo 265 | máx –\n• Finos (%): mín – | alvo 1\,50 | má
+ x 2\,50\n• Umidade (%): mín – | alvo 1\,80 | máx 2\,80\n\nFonte: POP
+  SMIN-POP-GEA-001 rev.13. Os horários são previsão da line-up.
 LOCATION:Porto de Ubu – Anchieta/ES
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -74,11 +73,11 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:pan-hope-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
-DTSTART:20261206T043000Z
-DTEND:20261206T050000Z
+DTSTAMP:20261205T203922Z
+DTSTART:20261206T060600Z
+DTEND:20261206T063600Z
 SUMMARY:🔒 Fechamento PAN HOPE (PBF/STD): conferir limites
-DESCRIPTION:Previsão de término da operação: dom 06/12 02:00.\nO limite
+DESCRIPTION:Previsão de término da operação: dom 06/12 03:36.\nO limite
   de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
   mín 65\,40 | alvo 66\,20 | máx –\n• SiO₂ (%): mín – | alvo 2\,
  30 | máx 3\,00\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• B2: 
@@ -97,12 +96,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:blue-bosporus-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261206T180000Z
 DTEND:20261207T090000Z
 SUMMARY:🚢 BLUE BOSPORUS · PDR/STD 45\,9 kt (Siderca)
 DESCRIPTION:BLUE BOSPORUS · Siderca · 45\,9 kt PDR/STD\nStatus (line-up 0
- 4/12/2026 ~14:10): FUNDEADO · Pendências: —\nLOA 225\,00 m · Boca 32\
+ 5/12/2026 ~11:00): FUNDEADO · Pendências: —\nLOA 225\,00 m · Boca 32\
  ,00 m · Laydays 28/11 – 07/12\n\nChegada: sáb 28/11 08:10\nAtracação
  : dom 06/12 15:00\nInício operação: dom 06/12 15:30\nTérmino operaçã
  o: seg 07/12 04:30\nDesatracação: seg 07/12 06:00\n\n⚠️ PONTOS DO NA
@@ -144,7 +143,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:blue-bosporus-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261207T070000Z
 DTEND:20261207T073000Z
 SUMMARY:🔒 Fechamento BLUE BOSPORUS (PDR/STD): conferir limites
@@ -168,12 +167,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:chrisea-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261207T110000Z
 DTEND:20261207T230000Z
 SUMMARY:🚢 CHRISEA · PDR/STD 39\,5 kt (Acindar)
-DESCRIPTION:CHRISEA · Acindar · 39\,5 kt PDR/STD\nStatus (line-up 04/12/2
- 026 ~14:10): ANUNCIADO · Pendências: ETA fora de laydays\, Aguardando li
+DESCRIPTION:CHRISEA · Acindar · 39\,5 kt PDR/STD\nStatus (line-up 05/12/2
+ 026 ~11:00): ANUNCIADO · Pendências: ETA fora de laydays\, Aguardando li
  beração de autoridades\nLOA 224\,98 m · Boca 32\,26 m · Laydays 26/11 
  – 05/12\n\nChegada: dom 06/12 19:00\nAtracação: seg 07/12 08:00\nIníc
  io operação: seg 07/12 08:30\nTérmino operação: seg 07/12 18:30\nDesa
@@ -215,7 +214,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:chrisea-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261207T210000Z
 DTEND:20261207T213000Z
 SUMMARY:🔒 Fechamento CHRISEA (PDR/STD): conferir limites
@@ -239,12 +238,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:clarabelle-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261208T163000Z
 DTEND:20261208T233000Z
 SUMMARY:🚢 CLARABELLE · PFN/STD 15\,0 kt (Vibrantz Minerals)
 DESCRIPTION:CLARABELLE · Vibrantz Minerals · 15\,0 kt PFN/STD\nStatus (li
- ne-up 04/12/2026 ~14:10): ANUNCIADO · Pendências: Aguardando liberação
+ ne-up 05/12/2026 ~11:00): ANUNCIADO · Pendências: Aguardando liberação
   de autoridades\nLOA 179\,97 m · Boca 30\,04 m · Laydays 05/12 – 14/12
  \n\nChegada: ter 08/12 12:00\nAtracação: ter 08/12 13:30\nInício opera
  ção: ter 08/12 14:00\nTérmino operação: ter 08/12 19:00\nDesatracaç
@@ -281,7 +280,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:clarabelle-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261208T213000Z
 DTEND:20261208T220000Z
 SUMMARY:🔒 Fechamento CLARABELLE (PFN/STD): conferir limites
@@ -303,12 +302,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:penglai-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261209T190000Z
 DTEND:20261210T150000Z
 SUMMARY:🚢 PENGLAI · PDR/STD 81\,7 kt (Nu-Iron)
-DESCRIPTION:PENGLAI · Nu-Iron · 81\,7 kt PDR/STD\nStatus (line-up 04/12/2
- 026 ~14:10): ANUNCIADO · Pendências: Aguardando liberação de autoridad
+DESCRIPTION:PENGLAI · Nu-Iron · 81\,7 kt PDR/STD\nStatus (line-up 05/12/2
+ 026 ~11:00): ANUNCIADO · Pendências: Aguardando liberação de autoridad
  es\nLOA 228\,90 m · Boca 32\,31 m · Laydays 01/12 – 10/12\n\nChegada: 
  qua 09/12 13:00\nAtracação: qua 09/12 16:00\nInício operação: qua 09/
  12 16:30\nTérmino operação: qui 10/12 10:30\nDesatracação: qui 10/12 
@@ -349,7 +348,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:penglai-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261210T130000Z
 DTEND:20261210T133000Z
 SUMMARY:🔒 Fechamento PENGLAI (PDR/STD): conferir limites
@@ -373,12 +372,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:eastern-zinnia-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261212T113000Z
 DTEND:20261213T093000Z
-SUMMARY:🚢 EASTERN ZINNIA · PDR/STD 46\,8 kt (Siderca)
-DESCRIPTION:EASTERN ZINNIA · Siderca · 46\,8 kt PDR/STD\nStatus (line-up 
- 04/12/2026 ~14:10): ANUNCIADO · Pendências: Aguardando liberação de au
+SUMMARY:🚢 EASTERN ZINNIA · PDR/STD 46\,4 kt (Siderca)
+DESCRIPTION:EASTERN ZINNIA · Siderca · 46\,4 kt PDR/STD\nStatus (line-up 
+ 05/12/2026 ~11:00): ANUNCIADO · Pendências: Aguardando liberação de au
  toridades\nLOA 230\,00 m · Boca 32\,00 m · Laydays 10/12 – 19/12\n\nCh
  egada: sáb 12/12 07:00\nAtracação: sáb 12/12 08:30\nInício operação
  : sáb 12/12 09:00\nTérmino operação: dom 13/12 05:00\nDesatracação: 
@@ -420,7 +419,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:eastern-zinnia-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261213T073000Z
 DTEND:20261213T080000Z
 SUMMARY:🔒 Fechamento EASTERN ZINNIA (PDR/STD): conferir limites
@@ -444,16 +443,16 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:maran-virtue-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
-DTSTART:20261214T130000Z
-DTEND:20261215T210000Z
+DTSTAMP:20261205T203922Z
+DTSTART:20261214T163000Z
+DTEND:20261216T105500Z
 SUMMARY:🚢 MARAN VIRTUE · PDR/STD 154\,3 kt (Green Steel)
 DESCRIPTION:MARAN VIRTUE · Green Steel · 154\,3 kt PDR/STD\nStatus (line-
- up 04/12/2026 ~14:10): ANUNCIADO · Pendências: Aguardando liberação de
+ up 05/12/2026 ~11:00): ANUNCIADO · Pendências: Aguardando liberação de
   autoridades\nLOA 292\,00 m · Boca 45\,00 m · Laydays 12/12 – 21/12\n\
- nChegada: seg 14/12 08:00\nAtracação: seg 14/12 10:00\nInício operaçã
- o: seg 14/12 10:30\nTérmino operação: ter 15/12 16:30\nDesatracação: 
- ter 15/12 18:00\n\n⚠️ PONTOS DO NAVIO\n• Embarca depois do retorno d
+ nChegada: seg 14/12 12:00\nAtracação: seg 14/12 13:30\nInício operaçã
+ o: seg 14/12 14:00\nTérmino operação: ter 15/12 20:00\nDesatracação: 
+ qua 16/12 07:55\n\n⚠️ PONTOS DO NAVIO\n• Embarca depois do retorno d
  o supervisor\, mas a pilha de 154 kt é formada durante a cobertura.\n• 
  Deixe registrada na passagem de volta a qualidade da pilha (Fe\, tamborame
  nto\, CaO).\n\n⚠️ PONTOS DO PRODUTO PDR/STD\n• Fe mín 67\,00 com al
@@ -491,11 +490,11 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:maran-virtue-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
-DTSTART:20261215T190000Z
-DTEND:20261215T193000Z
+DTSTAMP:20261205T203922Z
+DTSTART:20261215T223000Z
+DTEND:20261215T230000Z
 SUMMARY:🔒 Fechamento MARAN VIRTUE (PDR/STD): conferir limites
-DESCRIPTION:Previsão de término da operação: ter 15/12 16:30.\nO limite
+DESCRIPTION:Previsão de término da operação: ter 15/12 20:00.\nO limite
   de embarque vale no FECHAMENTO. Fora do limite = anomalia.\n\n• Fe (%):
   mín 67\,00 | alvo 67\,22 | máx –\n• SiO₂ (%): mín – | alvo 1\,
  87 | máx 2\,18\n• P (%): mín – | alvo 0\,065 | máx 0\,070\n• CaO 
@@ -515,12 +514,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ultra-serval-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261218T040000Z
 DTEND:20261218T200000Z
 SUMMARY:🔭 ULTRA SERVAL · PDR/STD 75\,0 kt (Nucor)
-DESCRIPTION:ULTRA SERVAL · Nucor · 75\,0 kt PDR/STD\nStatus (line-up 04/1
- 2/2026 ~14:10): ANUNCIADO · Pendências: ETA fora de laydays\, Aguardando
+DESCRIPTION:ULTRA SERVAL · Nucor · 75\,0 kt PDR/STD\nStatus (line-up 05/1
+ 2/2026 ~11:00): ANUNCIADO · Pendências: ETA fora de laydays\, Aguardando
   liberação de autoridades\, Aguardando liberação comercial/financeira\
  nLOA 228\,94 m · Boca 32\,24 m · Laydays 18/12 – 27/12\n\nChegada: qui
   17/12 12:00\nAtracação: sex 18/12 01:00\nInício operação: sex 18/12 
@@ -561,7 +560,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ultra-serval-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261218T180000Z
 DTEND:20261218T183000Z
 SUMMARY:🔒 Fechamento ULTRA SERVAL (PDR/STD): conferir limites
@@ -585,12 +584,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yh-odyssey-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261218T223000Z
 DTEND:20261220T152100Z
 SUMMARY:🔭 YH ODYSSEY · PBF/STD 180\,0 kt (POSCO)
-DESCRIPTION:YH ODYSSEY · POSCO · 180\,0 kt PBF/STD\nStatus (line-up 04/12
- /2026 ~14:10): ANUNCIADO · Pendências: Aguardando liberação de autorid
+DESCRIPTION:YH ODYSSEY · POSCO · 180\,0 kt PBF/STD\nStatus (line-up 05/12
+ /2026 ~11:00): ANUNCIADO · Pendências: Aguardando liberação de autorid
  ades\, Aguardando liberação comercial/financeira\nLOA 291\,80 m · Boca 
  45\,00 m · Laydays 18/12 – 27/12\n\nChegada: sex 18/12 10:00\nAtracaç
  ão: sex 18/12 19:30\nInício operação: sex 18/12 20:00\nTérmino opera
@@ -625,7 +624,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yh-odyssey-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261220T103000Z
 DTEND:20261220T110000Z
 SUMMARY:🔒 Fechamento YH ODYSSEY (PBF/STD): conferir limites
@@ -648,12 +647,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:adriana-rose-operacao@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261220T170000Z
 DTEND:20261221T090000Z
 SUMMARY:🔭 ADRIANA ROSE · PBF/MB45 75\,0 kt (AM Gent)
 DESCRIPTION:ADRIANA ROSE · AM Gent · 75\,0 kt PBF/MB45\nStatus (line-up 0
- 4/12/2026 ~14:10): ANUNCIADO · Pendências: ETA fora de laydays\, Aguarda
+ 5/12/2026 ~11:00): ANUNCIADO · Pendências: ETA fora de laydays\, Aguarda
  ndo liberação de autoridades\nLOA 228\,99 m · Boca 32\,30 m · Laydays 
  02/12 – 11/12\n\nChegada: sáb 19/12 18:00\nAtracação: dom 20/12 14:00
  \nInício operação: dom 20/12 14:30\nTérmino operação: seg 21/12 04:3
@@ -688,7 +687,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:adriana-rose-fechamento@cobertura-ubu
-DTSTAMP:20261205T075855Z
+DTSTAMP:20261205T203922Z
 DTSTART:20261221T070000Z
 DTEND:20261221T073000Z
 SUMMARY:🔒 Fechamento ADRIANA ROSE (PBF/MB45): conferir limites
